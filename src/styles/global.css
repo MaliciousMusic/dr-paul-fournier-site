@@ -579,3 +579,13 @@ html::-webkit-scrollbar, body::-webkit-scrollbar, *::-webkit-scrollbar { display
 .rv.vu { animation: monte 680ms cubic-bezier(0.16, 1, 0.3, 1) var(--d, 0ms) both; }
 .sort { animation: part 200ms cubic-bezier(0.4, 0, 1, 1) both; }
 @media (prefers-reduced-motion: reduce) { .rv { opacity: 1; } .rv.vu, .sort { animation: none; } }
+
+/* Small phones (Galaxy S/A at 360, iPhone SE 1st gen, Fold cover): the two calls wrap onto two lines at a readable size
+   instead of shrinking under 12 px; the legal section numbers stay at least 12 px */
+@media (max-width: 400px) {
+  .sous-tete .btn { font-size: 0.78rem; letter-spacing: 0.05em; white-space: normal; text-wrap: balance; line-height: 1.15; padding: 6px 8px; }
+  .sous-tete .cta-in { max-width: 12ch; } /* both calls on two lines, alike, rather than one wrapped and one not */
+}
+.legal-num { font-size: max(12px, 0.6em); }
+/* Footer: plain white, no contour lines */
+.pied { background: var(--carte); }
