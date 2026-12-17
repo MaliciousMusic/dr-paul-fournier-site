@@ -1,6 +1,6 @@
 // src empty = slot waiting for an edited video. Rule: no recognisable patient, face blurred, no patient name or identifying x-ray.
 // The first one plays on the landing. date = publication date, required for Google to show the video.
-// Until Paul's own film exists, the landing shows the moving contour lines instead (no stock footage, nothing to credit).
+// Until Paul's own film exists, the landing plays BROLL below: equipment only, nobody on screen.
 
 export const VIDEOS = [
   { id: 'presentation', titre: { fr: 'Le Dr Fournier présente sa pratique', en: 'Dr Fournier introduces his practice' }, src: '', poster: '', date: '' },
@@ -11,3 +11,8 @@ export const VIDEOS = [
 
 // The Vidéos section exists only once a film is online: until then it is out of the menu, the sitemap and llms.txt.
 export const VIDEOS_EN_LIGNE = VIDEOS.filter((v) => v.src);
+
+// Stand-in for the landing until Paul's film exists: 8 Pexels clips of dental equipment (no person, no hands), cut into one
+// 32 s grey loop. Pexels licence: free for commercial use, no credit required (pexels.com/license). Not a VideoObject, not in
+// the Vidéos section or the sitemap. Clips: 4488839, 6630947, 5356834, 6528788, 6763252, 5356831, 4488800, 14934108.
+export const BROLL = { titre: { fr: 'Matériel de chirurgie dentaire', en: 'Dental surgery equipment' }, src: 'video/broll-materiel.mp4', poster: 'video/broll-materiel.webp', posterPetit: 'video/broll-materiel-640.webp', son: false };

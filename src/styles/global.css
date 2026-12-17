@@ -591,3 +591,10 @@ html::-webkit-scrollbar, body::-webkit-scrollbar, *::-webkit-scrollbar { display
 .legal-num { font-size: max(12px, 0.6em); }
 /* Footer: plain white, no contour lines */
 .pied { background: var(--carte); }
+
+/* Home band, while Paul's film is being made: the equipment b-roll in grey, at full strength.
+   The page colour shows through (multiply), so the whites of the film become the page's warm white. */
+.fond-broll { position: absolute; inset: 0; overflow: hidden; }
+.fond-broll .fond-video { inset: 0; background: var(--fond); }
+.fond-broll video, .fond-broll .fond-affiche { object-position: 50% 50%; mix-blend-mode: multiply; }
+.fond-broll .fond-affiche.passe { opacity: 0; }
