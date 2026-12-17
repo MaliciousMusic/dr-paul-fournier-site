@@ -79,7 +79,7 @@ const { donnees, poster, posterPetit, titre } = Astro.props;
     gl.bindTexture(gl.TEXTURE_2D, tex);
     for (const [p, v] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, p, v);
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    const encre = getComputedStyle(document.documentElement).getPropertyValue('--encre').trim() || '#1b1916';
+    const encre = getComputedStyle(document.documentElement).getPropertyValue('--nuage').trim() || '#aeaba5';
     const hex = encre.replace('#', ''); gl.uniform3f(u('u_encre'), parseInt(hex.slice(0, 2), 16) / 255, parseInt(hex.slice(2, 4), 16) / 255, parseInt(hex.slice(4, 6), 16) / 255);
 
     const grille = () => {
@@ -141,7 +141,7 @@ const { donnees, poster, posterPetit, titre } = Astro.props;
     const video = videoDonnees(c);
     const lecteur = document.createElement('canvas');
     const lc = lecteur.getContext('2d', { willReadFrequently: true })!;
-    const encre = getComputedStyle(document.documentElement).getPropertyValue('--encre').trim() || '#1b1916';
+    const encre = getComputedStyle(document.documentElement).getPropertyValue('--nuage').trim() || '#aeaba5';
     const A = 16 / 9, F = 1.5, PZ = 3.3;
     // starts light (one dot in nine), then refines while frames stay quick, and backs off if they slow down
     let PAS = 3, rapides = 0;

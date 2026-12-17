@@ -22,5 +22,5 @@ for j in range(GH):
 img = img.resize((OW, OH), Image.LANCZOS)
 # ink at four opacity levels on transparent: a tiny indexed PNG, and the page's own colour behind it
 a = img.getchannel('A').point(lambda v: min(3, round(v / 85)))
-p = Image.new('P', img.size); p.putpalette([27, 25, 22] * 4); p.putdata(list(a.getdata()))
+p = Image.new('P', img.size); p.putpalette([174, 171, 165] * 4)   # --nuage, light warm grey; p.putdata(list(a.getdata()))
 p.save(out, optimize=True, transparency=bytes([0, 85, 170, 255]))

@@ -570,3 +570,5 @@ body { text-transform: none; letter-spacing: 0.012em; }
 /* over the dots, the name and the menu keep a soft backing of the page colour, so they stay readable */
 .tete-claire:not(.deroule) .marque-nom { padding: 2px 8px; margin-left: -8px; border-radius: var(--r-s); background: color-mix(in srgb, var(--fond) 82%, transparent); }
 .tete-claire:not(.deroule) .burger { background: color-mix(in srgb, var(--fond) 82%, transparent); }
+/* the dot cloud's colour: a light warm grey (about a third of the ink), so the header, buttons and titles stand clear above it */
+:root { --nuage: #aeaba5; }
