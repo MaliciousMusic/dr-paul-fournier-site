@@ -1,6 +1,7 @@
 ---
 // The landing: the two calls to action and the video at first sight, the practices half in view at the foot of the screen, then the team, the colleagues and the contact.
 import Base from '../../layouts/Base.astro';
+import Topo from '../../components/Topo.astro';
 import NuageFond from '../../components/NuageFond.astro';
 import VideoFond from '../../components/VideoFond.astro';
 import OuvertureImplant from '../../components/OuvertureImplant.astro';
@@ -40,13 +41,17 @@ const ld = [{ '@type': 'WebPage', '@id': new URL(href(lang), Astro.site).href, n
   <section class="accueil">
     <h1 class="accueil-nom">{C.h1}</h1>
     {film === VIDEO_DEMO
-      ? <NuageFond donnees={VIDEO_DEMO.donnees} poster={VIDEO_DEMO.poster} posterPetit={VIDEO_DEMO.posterPetit} titre={VIDEO_DEMO.titre[lang]} lang={lang} legende={lang === 'fr' ? 'Images d’illustration' : 'Illustration footage'} />
+      ? <NuageFond donnees={VIDEO_DEMO.donnees} poster={VIDEO_DEMO.poster} posterPetit={VIDEO_DEMO.posterPetit} titre={VIDEO_DEMO.titre[lang]} lang={lang} />
       : <VideoFond video={film} lang={lang} />}
   </section>
   <Defile lang={lang} />
+  {/* the team and the two key tiles, one block on the contour lines */}
+  <div class="bloc-equipe topo">
+    <Topo id="equipe" fixe /> {/* still lines: a tall block, mostly hidden behind the cards */}
   <Equipe lang={lang} />
   <section class="bento bento-deux">
     <a class="tuile tuile-cle" href={confreres.h}><h2>{confreres.nom}</h2><p>{confreres.p}</p></a>
     <a class="tuile tuile-cle" href={contact.h}><h2>{contact.nom}</h2><p>{C.lieux}</p></a>
   </section>
+  </div>
 </Base>

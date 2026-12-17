@@ -115,7 +115,7 @@ const MOTS = {
   </head>
   <body>
     <a class="saut" href="#contenu">{t.skip}</a>
-    <header class="tete topo">
+    <header class:list={["tete topo", { "tete-claire": ouverture }]}> {/* home: see-through over the dot cloud until the page scrolls */}
       <Topo id="tete" /> {/* the contour lines run behind the whole header, the two calls included */}
       <div class="tete-haut">
         <div class="tete-in">

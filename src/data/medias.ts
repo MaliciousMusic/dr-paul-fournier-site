@@ -7,8 +7,8 @@ export const VIDEO_DEMO = {
   src: '',
   // drawn live as a dot cloud: left half of this small video = tone, right half = depth (tools/nuage)
   donnees: 'video/nuage-donnees.mp4',
-  poster: 'video/nuage.webp',
-  posterPetit: 'video/nuage-640.webp', // the same still at 640px, for phones
+  poster: 'video/nuage.png',
+  posterPetit: 'video/nuage-640.png', // the same still at 640px, for phones
   son: false,
   credit: {
     fr: 'Vidéo de la page d’accueil : images d’illustration de Pavel Danilyuk, licence Pexels, redessinées en nuage de points 3D. Les personnes filmées ne sont pas liées au Dr Fournier.',

@@ -6,13 +6,14 @@
 // Only while the block is on screen.
 // The SVG is kept out of CSS on purpose: as a background picture, Lighthouse counted it as the largest thing on the page.
 import { asset } from '../i18n';
-const { id } = Astro.props as { id: string };
+// fixe: the still pattern only, for small repeated blocks (team cards), so only the large fields move
+const { id, fixe = false } = Astro.props as { id: string; fixe?: boolean };
 ---
 <svg class="topo-fond" aria-hidden="true" focusable="false">
   <defs><pattern id={`topo-${id}`} width="1200" height="675" patternUnits="userSpaceOnUse"><use href={asset('topo.svg#lignes')} /></pattern></defs>
   <rect width="100%" height="100%" fill={`url(#topo-${id})`} />
 </svg>
-<canvas class="topo-fond topo-anim" aria-hidden="true"></canvas>
+{!fixe && <canvas class="topo-fond topo-anim" aria-hidden="true"></canvas>}
 
 <script>
   // Same terrain as tools/topo.py: a steady slope plus broad relief, one line every ~10 px.
@@ -114,10 +115,15 @@ const { id } = Astro.props as { id: string };
       cancelAnimationFrame(id);
       if (vu && !document.hidden && !calme.matches) id = requestAnimationFrame(boucle);
     };
-    taille(); dessine(0);
-    toile.classList.add('vivant'); // the canvas now holds the lines: the still pattern under it goes
-    new IntersectionObserver(([e]) => { vu = e.isIntersecting; marche(); }).observe(toile);
-    new ResizeObserver(() => { taille(); dessine((performance.now() - t0) / 1000); }).observe(toile);
+    // nothing is drawn until the block is on screen: the still pattern holds until then
+    let pret = false;
+    const premier = () => {
+      if (pret) return; pret = true;
+      taille(); dessine((performance.now() - t0) / 1000);
+      toile.classList.add('vivant'); // the canvas now holds the lines: the still pattern under it goes
+    };
+    new IntersectionObserver(([e]) => { vu = e.isIntersecting; if (vu) premier(); marche(); }).observe(toile);
+    new ResizeObserver(() => { if (!pret) return; taille(); dessine((performance.now() - t0) / 1000); }).observe(toile);
     document.addEventListener('visibilitychange', marche);
     calme.addEventListener('change', marche);
   }

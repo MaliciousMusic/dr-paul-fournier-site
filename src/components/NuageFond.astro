@@ -3,21 +3,22 @@
 // its left half is the picture's tone, its right half the depth of each point (estimated per frame, see tools/nuage).
 // Each dot sits at its depth in 3D; the camera drifts slowly around the scene. Darker and nearer = bigger dot.
 // A still drawn with the same maths shows first, and stays alone for visitors who asked for less motion.
-// Without WebGL2, a lighter Canvas 2D version draws one dot in four.
+// Without WebGL2, a Canvas 2D version adapts its density to the processor (larger screens only).
 import { asset, type Lang } from '../i18n';
-interface Props { donnees: string; poster: string; posterPetit: string; titre: string; legende?: string; lang: Lang }
-const { donnees, poster, posterPetit, titre, legende } = Astro.props;
+interface Props { donnees: string; poster: string; posterPetit: string; titre: string; lang: Lang }
+const { donnees, poster, posterPetit, titre } = Astro.props;
 ---
 <div class="fond-video fond-nuage" role="img" aria-label={titre}>
   <img class="fond-affiche" id="nuage-affiche" src={asset(poster)} srcset={`${asset(posterPetit)} 640w, ${asset(poster)} 960w`} sizes="100vw" alt="" width="960" height="540" fetchpriority="high" decoding="async" />
   <canvas class="nuage" id="nuage" data-src={asset(donnees)} aria-hidden="true"></canvas>
-  {legende && <p class="fond-legende">{legende}</p>}
 </div>
 <script>
   const toile = document.getElementById('nuage') as HTMLCanvasElement | null;
   const calme = matchMedia('(prefers-reduced-motion: reduce)');
 
-  // Same constants as tools/nuage/affiche.py, so the still and the first frame match
+  // Same constants as tools/nuage/affiche.py, so the still and the first frame match.
+  // Framing: the scene is at least COUV times the band's height, and shifted down by DY so the faces (40 % from the top) sit mid-band.
+  const COUV = 1.3, DY = 0.1;
   const VS = `#version 300 es
   precision highp float;
   in vec2 a_uv;
@@ -26,23 +27,25 @@ const { donnees, poster, posterPetit, titre, legende } = Astro.props;
   uniform float u_S;       // scale: px per unit at the focal plane
   uniform float u_esp;     // spacing between dots, px
   uniform float u_yaw, u_pitch;
+  uniform float u_dy;      // vertical shift that centres the faces
   out float v_taille;
   void main() {
     float t = texture(u_tex, vec2(a_uv.x * 0.5, a_uv.y)).r;
     float d = texture(u_tex, vec2(0.5 + a_uv.x * 0.5, a_uv.y)).r;
-    if (d < 0.2) { gl_Position = vec4(2.0, 2.0, 0.0, 1.0); gl_PointSize = 0.0; v_taille = 0.0; return; }
+    if (d < 0.02) { gl_Position = vec4(2.0, 2.0, 0.0, 1.0); gl_PointSize = 0.0; v_taille = 0.0; return; }
     const float A = 16.0 / 9.0, F = 1.5, PZ = 3.3;
-    float Z = 2.2 + (1.0 - d) * 2.4;
+    float Z = 2.2 + (1.0 - d) * 3.2;
     float X = (a_uv.x - 0.5) * A * Z / F, Y = (a_uv.y - 0.5) * Z / F;
     float Zc = Z - PZ;
     float X2 = X * cos(u_yaw) + Zc * sin(u_yaw), Z2 = -X * sin(u_yaw) + Zc * cos(u_yaw);
     float Y2 = Y * cos(u_pitch) - Z2 * sin(u_pitch), Z3 = Y * sin(u_pitch) + Z2 * cos(u_pitch) + PZ;
-    vec2 p = u_res * 0.5 + vec2(X2, Y2) / Z3 * F * u_S;
-    float near = clamp(1.0 - (Z3 - 2.2) / 2.4, 0.0, 1.0);
-    float k = pow(1.0 - t, 1.25) * (0.55 + 0.45 * near) + 0.06 * near;
-    float r = u_esp * 0.66 * min(1.0, k);
+    vec2 p = u_res * 0.5 + vec2(0.0, u_dy) + vec2(X2, Y2) / Z3 * F * u_S;
+    float near = clamp(1.0 - (Z3 - 2.2) / 3.2, 0.0, 1.0);
+    float s = smoothstep(0.1, 0.85, t);                               // S-curve on tone
+    float k = sqrt(0.05 + 0.95 * (1.0 - s) * (0.35 + 0.65 * near));   // dot area follows darkness
+    float r = u_esp * 0.74 * k;
     v_taille = 2.0 * r;
-    gl_PointSize = r < 0.35 ? 0.0 : 2.0 * r + 1.0;
+    gl_PointSize = r < 0.3 ? 0.0 : 2.0 * r + 1.0;
     gl_Position = vec4(p.x / u_res.x * 2.0 - 1.0, 1.0 - p.y / u_res.y * 2.0, 0.0, 1.0);
   }`;
   const FS = `#version 300 es
@@ -60,7 +63,8 @@ const { donnees, poster, posterPetit, titre, legende } = Astro.props;
 
   function demarre(c: HTMLCanvasElement) {
     const gl = c.getContext('webgl2', { premultipliedAlpha: true, antialias: false, alpha: true });
-    if (!gl || gl.getParameter(gl.MAX_VERTEX_TEXTURE_IMAGE_UNITS) < 1) return demarre2D(c);
+    // no WebGL2: the main-thread version on larger screens; a phone without it (rare) keeps the still
+    if (!gl || gl.getParameter(gl.MAX_VERTEX_TEXTURE_IMAGE_UNITS) < 1) return matchMedia('(min-width: 600px)').matches ? demarre2D(c) : undefined;
     const sh = (type: number, src: string) => { const s = gl.createShader(type)!; gl.shaderSource(s, src); gl.compileShader(s); return s; };
     const prog = gl.createProgram()!;
     gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog);
@@ -91,8 +95,8 @@ const { donnees, poster, posterPetit, titre, legende } = Astro.props;
       const dpr = Math.min(devicePixelRatio || 1, 2), b = c.getBoundingClientRect();
       c.width = Math.round(b.width * dpr); c.height = Math.round(b.height * dpr);
       gl.viewport(0, 0, c.width, c.height);
-      const S = Math.max(c.height, c.width / (16 / 9)) * 1.06;
-      gl.uniform2f(u('u_res'), c.width, c.height); gl.uniform1f(u('u_S'), S);
+      const S = Math.max(c.width / (16 / 9), c.height * COUV) * 1.06;
+      gl.uniform2f(u('u_res'), c.width, c.height); gl.uniform1f(u('u_S'), S); gl.uniform1f(u('u_dy'), DY * S);
       if (GH) gl.uniform1f(u('u_esp'), (S / GH) * 1.5 / 3.3);
     };
 
@@ -130,7 +134,7 @@ const { donnees, poster, posterPetit, titre, legende } = Astro.props;
     return v;
   }
 
-  // Without WebGL2: the same maths on the main thread, one dot in four (every other row and column), batched in one path
+  // Without WebGL2: the same maths on the main thread, on a coarser grid, batched in one path
   function demarre2D(c: HTMLCanvasElement) {
     const ctx = c.getContext('2d');
     if (!ctx) return;
@@ -139,37 +143,44 @@ const { donnees, poster, posterPetit, titre, legende } = Astro.props;
     const lc = lecteur.getContext('2d', { willReadFrequently: true })!;
     const encre = getComputedStyle(document.documentElement).getPropertyValue('--encre').trim() || '#1b1916';
     const A = 16 / 9, F = 1.5, PZ = 3.3;
-    // every dot on large screens, one in four on small ones (fewer pixels, slower processors)
-    const PAS = matchMedia("(min-width: 900px)").matches && (navigator.hardwareConcurrency || 4) >= 8 ? 1 : 2;
+    // starts light (one dot in nine), then refines while frames stay quick, and backs off if they slow down
+    let PAS = 3, rapides = 0;
     let GW = 0, GH = 0, S = 0, esp = 0, id = 0, vu = true, pret = false, dernier = 0;
     const taille = () => {
       const dpr = Math.min(devicePixelRatio || 1, 2), b = c.getBoundingClientRect();
       c.width = Math.round(b.width * dpr); c.height = Math.round(b.height * dpr);
-      S = Math.max(c.height, c.width / A) * 1.06; esp = (S / GH) * F / PZ;
+      S = Math.max(c.width / A, c.height * COUV) * 1.06; esp = (S / GH) * F / PZ;
     };
     const t0 = performance.now();
     const dessine = () => {
-      lc.drawImage(video, 0, 0);
-      const px = lc.getImageData(0, 0, GW * 2, GH).data;
+      const debut = performance.now();
+      // the frame is shrunk to one texel per dot before it is read: the read stays small whatever the density
+      const gw = Math.ceil(GW / PAS), gh = Math.ceil(GH / PAS);
+      if (lecteur.width !== gw * 2 || lecteur.height !== gh) { lecteur.width = gw * 2; lecteur.height = gh; lc.imageSmoothingEnabled = false; }
+      lc.drawImage(video, 0, 0, gw * 2, gh);
+      const px = lc.getImageData(0, 0, gw * 2, gh).data;
       const t = (performance.now() - t0) / 1000;
       const yaw = (8 * Math.PI / 180) * Math.sin((2 * Math.PI * t) / 14), pitch = (3 * Math.PI / 180) * Math.sin((2 * Math.PI * t) / 9);
       const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
       ctx.clearRect(0, 0, c.width, c.height);
       ctx.beginPath();
-      for (let j = 0; j < GH; j += PAS) for (let i = 0; i < GW; i += PAS) {
-        const d = px[(j * GW * 2 + GW + i) * 4] / 255;
-        if (d < 0.2) continue;
-        const tn = px[(j * GW * 2 + i) * 4] / 255;
-        const Z = 2.2 + (1 - d) * 2.4, X = ((i + 0.5) / GW - 0.5) * A * Z / F, Y = ((j + 0.5) / GH - 0.5) * Z / F, Zc = Z - PZ;
+      for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) {
+        const d = px[(j * gw * 2 + gw + i) * 4] / 255;
+        if (d < 0.02) continue;
+        const tn = px[(j * gw * 2 + i) * 4] / 255;
+        const Z = 2.2 + (1 - d) * 3.2, X = ((i + 0.5) / gw - 0.5) * A * Z / F, Y = ((j + 0.5) / gh - 0.5) * Z / F, Zc = Z - PZ;
         const X2 = X * cy + Zc * sy, Z2 = -X * sy + Zc * cy, Y2 = Y * cp - Z2 * sp, Z3 = Y * sp + Z2 * cp + PZ;
-        const near = Math.min(1, Math.max(0, 1 - (Z3 - 2.2) / 2.4));
-        const k = Math.pow(1 - tn, 1.25) * (0.55 + 0.45 * near) + 0.06 * near;
-        const r = esp * (PAS === 1 ? 0.66 : 1.24) * Math.min(1, k);   // one dot standing for four is a little larger
-        if (r < 0.4) continue;
-        const x = c.width / 2 + (X2 / Z3) * F * S, y = c.height / 2 + (Y2 / Z3) * F * S;
+        const near = Math.min(1, Math.max(0, 1 - (Z3 - 2.2) / 3.2));
+        let s = Math.min(1, Math.max(0, (tn - 0.1) / 0.75)); s = s * s * (3 - 2 * s);
+        const r = esp * 0.74 * PAS * 0.92 * Math.sqrt(0.05 + 0.95 * (1 - s) * (0.35 + 0.65 * near));   // one dot stands for PAS×PAS
+        if (r < 0.25) continue;
+        const x = c.width / 2 + (X2 / Z3) * F * S, y = c.height / 2 + DY * S + (Y2 / Z3) * F * S;
         ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, 6.2832);
       }
       ctx.fillStyle = encre; ctx.fill();
+      const duree = performance.now() - debut;
+      if (duree > 14 && PAS < 3) { PAS++; rapides = 0; }
+      else if (duree < 5 && PAS > 1 && ++rapides > 12) { PAS--; rapides = 0; }
       if (!pret) { pret = true; document.getElementById('nuage-affiche')?.classList.add('passe'); }
     };
     const boucle = (now: number) => {
@@ -182,7 +193,7 @@ const { donnees, poster, posterPetit, titre, legende } = Astro.props;
       if (vu && !document.hidden) { video.play().catch(() => {}); id = requestAnimationFrame(boucle); } else video.pause();
     };
     video.addEventListener('loadedmetadata', () => {
-      GW = video.videoWidth / 2; GH = video.videoHeight; lecteur.width = GW * 2; lecteur.height = GH;
+      GW = video.videoWidth / 2; GH = video.videoHeight;
       taille(); marche();
     }, { once: true });
     video.src = c.dataset.src!;
