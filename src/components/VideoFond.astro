@@ -16,7 +16,7 @@ const L = {
   {src ? (
     <>
       <video id="video-intro" autoplay muted loop playsinline preload="none" data-src={src} aria-label={video.titre[lang]}></video>
-      {image && <img class="fond-affiche" id="video-affiche" src={image} srcset={video.posterPetit ? `${asset(video.posterPetit)} 800w, ${image} 1280w` : undefined} sizes="100vw" alt="" width="1280" height="586" fetchpriority="high" decoding="async" />}
+      {image && <img class="fond-affiche" id="video-affiche" src={image} srcset={video.posterPetit ? `${asset(video.posterPetit)} 640w, ${image} 960w` : undefined} sizes="100vw" alt="" width="960" height="540" fetchpriority="high" decoding="async" />}
       {son && (
         <div class="fond-cmd" id="video-cmd" data-son={L.son} data-muet={L.muet}>
           <button type="button" data-action="son">{L.son}</button>

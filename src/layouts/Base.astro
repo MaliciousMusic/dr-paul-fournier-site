@@ -71,7 +71,7 @@ const MOTS = {
     <meta name="twitter:image:alt" content={imageAlt} />
         {!ouverture && <link rel="preload" href={police} as="font" type="font/woff2" crossorigin />} {/* the home page shows no title in this face above the fold */}
     <link rel="preload" href={texte} as="font" type="font/woff2" crossorigin />
-    {affiche && <link rel="preload" href={affiche} imagesrcset={affichePetite ? `${affichePetite} 800w, ${affiche} 1280w` : undefined} imagesizes="100vw" as="image" fetchpriority="high" />}
+    {affiche && <link rel="preload" href={affiche} imagesrcset={affichePetite ? `${affichePetite} 640w, ${affiche} 960w` : undefined} imagesizes="100vw" as="image" fetchpriority="high" />}
     <script type="application/ld+json" set:html={graphe} />
     {ouverture && (
       <script is:inline>
