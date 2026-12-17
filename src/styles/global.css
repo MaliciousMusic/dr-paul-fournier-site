@@ -543,14 +543,10 @@ body { text-transform: none; letter-spacing: 0.012em; }
 .pied-lieu .pied-tel { margin-top: auto; align-self: flex-start; }
 .pied-lieux { align-items: stretch; }
 
-/* Landing: the dot cloud, ink on the page's warm white */
-.accueil:has(.fond-nuage), .fond-nuage { background: var(--fond); }
-/* For now a band of a third of the screen: a picture while the films are made, with the team in view just below.
-   The still is laid exactly where the canvas draws its first frame: at least 1.3 band-heights tall, faces (39.4 % down the still) mid-band. */
-.accueil:has(.fond-nuage) { min-height: 0; height: calc(var(--tete) + max(33svh, 220px)); }
-.fond-nuage { container-type: size; overflow: hidden; }
-.fond-nuage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.fond-nuage img { position: absolute; left: 50%; top: 50%; width: max(100cqw, 100cqh * 1.3 * 16 / 9); height: auto; aspect-ratio: 16 / 9; max-width: none; transform: translate(-50%, -39.4%); }
+/* Landing: the band on the page's warm white */
+.accueil:has(.fond-topo), .fond-topo { background: var(--fond); }
+/* For now a band of a third of the screen, the moving contour lines while the films are made, with the team in view just below */
+.accueil:has(.fond-topo) { min-height: 0; height: calc(var(--tete) + max(33svh, 220px)); }
 
 /* Practices band: each name centred in its cell, the same space above and below */
 .reperes li { height: 48px; }
@@ -564,7 +560,6 @@ body { text-transform: none; letter-spacing: 0.012em; }
 .membre-photo:not(:has(img)) { background: var(--carte); }
 
 /* Home: the dot cloud runs up to the top of the screen, under a see-through header; the header takes its colour back once the page scrolls */
-.fond-nuage { inset: 0; }
 .tete-claire:not(.deroule) { background: transparent; }
 .tete-claire:not(.deroule) > .topo-fond { display: none; }
 /* over the dots, the menu button keeps a soft backing of the page colour */
@@ -575,3 +570,5 @@ body { text-transform: none; letter-spacing: 0.012em; }
 /* No scrollbar anywhere, on any screen: the page and every inner box still scroll (wheel, touch, keyboard) */
 html, body, * { scrollbar-width: none; }
 html::-webkit-scrollbar, body::-webkit-scrollbar, *::-webkit-scrollbar { display: none; width: 0; height: 0; }
+/* Home band, while there is no film: the moving contour lines, joined to the header's (same terrain, page coordinates) */
+.fond-topo { inset: 0; }

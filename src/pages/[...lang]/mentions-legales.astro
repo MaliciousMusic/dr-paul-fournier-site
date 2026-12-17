@@ -1,7 +1,6 @@
 ---
 import PageLegale, { type Partie } from '../../components/PageLegale.astro';
 import { DRAFT, HEBERGEUR, HEBERGEURS, PRATICIEN, LIEUX, adresseComplete } from '../../config';
-import { VIDEOS, VIDEO_DEMO } from '../../data/medias';
 import { localePaths, type Lang } from '../../i18n';
 export function getStaticPaths() { return localePaths(); }
 const lang = Astro.props.lang as Lang;
@@ -28,7 +27,7 @@ const C: { titre: string; desc: string; chapo: string; parties: Partie[] } = {
         ['Réclamation', 'En cas de différend, vous pouvez saisir le conseil départemental de l’Ordre, qui organise une conciliation.'],
       ] },
       { titre: 'Hébergement', lignes: [['Hébergeur', `${heb.nom}, ${heb.adresse.fr}`], ['Téléphone de l’hébergeur', heb.tel]] },
-      { titre: 'Propriété intellectuelle', texte: ['Textes, dessins, logo et vidéos sont protégés par le droit d’auteur. Toute reprise, même partielle, demande un accord écrit.', ...(VIDEOS[0].src ? [] : [VIDEO_DEMO.credit.fr + ' (Pexels).'])] },
+      { titre: 'Propriété intellectuelle', texte: ['Textes, dessins, logo et vidéos sont protégés par le droit d’auteur. Toute reprise, même partielle, demande un accord écrit.'] },
     ],
   },
   en: {
@@ -51,7 +50,7 @@ const C: { titre: string; desc: string; chapo: string; parties: Partie[] } = {
         ['Complaints', 'In case of disagreement, you can refer the matter to the departmental council of the Order, which arranges a conciliation.'],
       ] },
       { titre: 'Hosting', lignes: [['Hosting provider', `${heb.nom}, ${heb.adresse.en}`], ['Hosting provider phone', heb.tel]] },
-      { titre: 'Intellectual property', texte: ['Texts, drawings, logo and videos are protected by copyright. Any reuse, even partial, requires written consent.', ...(VIDEOS[0].src ? [] : [VIDEO_DEMO.credit.en + ' (Pexels).'])] },
+      { titre: 'Intellectual property', texte: ['Texts, drawings, logo and videos are protected by copyright. Any reuse, even partial, requires written consent.'] },
     ],
   },
 }[lang];
