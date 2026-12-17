@@ -1,6 +1,6 @@
 ---
 titre: "Dents de sagesse : faut-il toujours les retirer ?"
-description: "Pourquoi certaines dents de sagesse sont retirées et d'autres non, ce que recommande la Haute Autorité de santé, et comment se passe la décision, avec le Dr Paul Fournier à Clermont-Ferrand."
+description: "Pourquoi certaines dents de sagesse sont retirées et d’autres non, ce que recommande la Haute Autorité de santé, et comment se prend la décision."
 langue: fr
 date: 2026-12-17
 brouillon: false

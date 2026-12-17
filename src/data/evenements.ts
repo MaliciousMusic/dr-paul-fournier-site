@@ -6,6 +6,7 @@ export const EVENEMENTS = [
     lieu: 'Clermont-Ferrand',
     organisateur: 'Domimplant Formation',
     role: { fr: 'Formation de deux jours, en petit groupe', en: 'Two-day course, small group' },
+    jours: 2,
     aConfirmer: false,
   },
   {
@@ -14,6 +15,7 @@ export const EVENEMENTS = [
     lieu: 'Clermont-Ferrand',
     organisateur: 'École de chirurgie orale Ambroise Paré',
     role: { fr: 'Formation de deux jours, en petit groupe', en: 'Two-day course, small group' },
+    jours: 2,
     aConfirmer: false,
   },
   {
@@ -22,6 +24,7 @@ export const EVENEMENTS = [
     lieu: 'Clermont-Ferrand',
     organisateur: 'École de chirurgie orale Ambroise Paré',
     role: { fr: 'Formation', en: 'Course' },
+    jours: 1,
     aConfirmer: false,
   },
 ];

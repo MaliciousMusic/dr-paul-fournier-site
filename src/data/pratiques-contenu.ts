@@ -40,7 +40,7 @@ export const CONTENU: Record<string, Contenu> = {
     faq: [
       { q: { fr: 'D’où vient l’os utilisé ?', en: 'Where does the bone come from?' }, r: { fr: 'Il peut être prélevé chez vous, dans la bouche, ou provenir d’un substitut d’origine animale ou synthétique. Le choix dépend du volume à reconstruire.', en: 'It can be taken from you, in the mouth, or come from a substitute of animal or synthetic origin. The choice depends on the volume to rebuild.' } },
       { q: { fr: 'Qu’est-ce qu’un sinus lift ?', en: 'What is a sinus lift?' }, r: { fr: 'Une intervention qui soulève la membrane du sinus pour placer de l’os dessous, à l’arrière de la mâchoire du haut, là où l’os manque souvent.', en: 'A procedure that lifts the sinus membrane to place bone under it, at the back of the upper jaw, where bone is often lacking.' } },
-      { q: { fr: 'Est-ce douloureux ?', en: 'Is it painful?' }, r: { fr: 'L’intervention est indolore sous anesthésie. Un gonflement de quelques jours est fréquent et se traite.', en: 'The procedure is painless under anaesthesia. Swelling for a few days is common and is treated.' } },
+      { q: { fr: 'Est-ce douloureux ?', en: 'Is it painful?' }, r: { fr: 'Sous anesthésie locale, l’intervention est en général peu douloureuse. Un gonflement de quelques jours est fréquent et se traite.', en: 'Under local anaesthesia, the procedure is usually not very painful. Swelling for a few days is common and is treated.' } },
       { q: { fr: 'Peut-on toujours reconstruire l’os ?', en: 'Can bone always be rebuilt?' }, r: { fr: 'Pas toujours. Selon la situation, d’autres solutions existent : implants courts, implants inclinés, prothèse sans implant.', en: 'Not always. Depending on the situation, other options exist: short implants, tilted implants, a prosthesis without implants.' } },
     ],
   },
@@ -77,7 +77,7 @@ export const CONTENU: Record<string, Contenu> = {
     faq: [
       { q: { fr: 'Faut-il toujours enlever les dents de sagesse ?', en: 'Must wisdom teeth always come out?' }, r: { fr: 'Non. On les retire quand elles posent un problème ou risquent d’en poser. Une dent bien placée et saine peut rester.', en: 'No. They are removed when they cause, or may cause, a problem. A well-placed healthy tooth can stay.' } },
       { q: { fr: 'Combien de temps dure le gonflement ?', en: 'How long does the swelling last?' }, r: { fr: 'Il est maximal vers le deuxième ou troisième jour et diminue en une semaine environ. La glace et les médicaments prescrits le limitent.', en: 'It peaks around the second or third day and goes down in about a week. Ice and the prescribed medicines limit it.' } },
-      { q: { fr: 'Quel est le meilleur âge ?', en: 'What is the best age?' }, r: { fr: 'Souvent entre 16 et 25 ans, quand les racines ne sont pas encore complètement formées et que la cicatrisation est rapide.', en: 'Often between 16 and 25, when the roots are not yet fully formed and healing is quick.' } },
+      { q: { fr: 'Faut-il les retirer à titre préventif ?', en: 'Should they be removed just in case?' }, r: { fr: 'Non : la Haute Autorité de santé déconseille de retirer une dent de sagesse saine et sans gêne. Quand le retrait est justifié, il est souvent plus simple chez l’adulte jeune, car la cicatrisation est plus rapide.', en: 'No: the French National Authority for Health advises against removing a healthy wisdom tooth that causes no trouble. When removal is justified, it is often simpler in young adults, as healing is quicker.' } },
       { q: { fr: 'Est-ce remboursé ?', en: 'Is it reimbursed?' }, r: { fr: 'Oui, l’extraction est prise en charge par l’Assurance maladie, et l’hospitalisation à la clinique également.', en: 'Yes, the extraction is covered by French national health insurance, and so is the stay at the clinic.' } },
     ],
   },
@@ -128,7 +128,7 @@ export const CONTENU: Record<string, Contenu> = {
     faq: [
       { q: { fr: 'L’anesthésie générale est-elle risquée ?', en: 'Is general anaesthesia risky?' }, r: { fr: 'Les risques sont faibles chez une personne en bonne santé et sont évalués par l’anesthésiste lors de la consultation préalable.', en: 'The risks are low in a healthy person and are assessed by the anaesthetist at the prior consultation.' } },
       { q: { fr: 'Existe-t-il une solution intermédiaire ?', en: 'Is there an in-between option?' }, r: { fr: 'Pour certains patients anxieux, une sédation consciente ou un accompagnement adapté au fauteuil peuvent suffire. Parlez-en lors de la consultation.', en: 'For some anxious patients, conscious sedation or extra support in the chair may be enough. Ask about it at the consultation.' } },
-      { q: { fr: 'Combien de temps dure l’hospitalisation ?', en: 'How long is the stay?' }, r: { fr: 'En ambulatoire : vous arrivez le matin et repartez dans la journée.', en: 'Day case: you arrive in the morning and leave the same day.' } },
+      { q: { fr: 'Combien de temps dure l’hospitalisation ?', en: 'How long is the stay?' }, r: { fr: 'Le plus souvent en ambulatoire : vous arrivez le matin et repartez dans la journée.', en: 'Usually a day case: you arrive in the morning and leave the same day.' } },
       { q: { fr: 'Qui peut être concerné ?', en: 'Who is it for?' }, r: { fr: 'Adultes et adolescents. Pour les personnes en situation de handicap, l’organisation est adaptée avec la famille ou les aidants.', en: 'Adults and teenagers. For people with disabilities, the arrangements are adapted with family or carers.' } },
     ],
   },
@@ -164,7 +164,7 @@ export const APERCU: Record<string, { faits: Fait[]; duree?: { unite: T; total: 
       { l: { fr: 'Prise en charge', en: 'Cover' }, v: { fr: 'Couronne en partie', en: 'Crown, in part' } },
     ],
     duree: { unite: { fr: 'semaines', en: 'weeks' }, total: { fr: '3 à 6 mois', en: '3 to 6 months' }, phases: [
-      { n: { fr: 'Bilan', en: 'Assessment' }, d: 2 }, { n: { fr: 'Pose', en: 'Placement' }, d: 1 },
+      { n: { fr: 'Bilan', en: 'Assessment' }, d: 2 }, { n: { fr: 'Pose et contrôle', en: 'Placement and check' }, d: 1 },
       { n: { fr: 'Cicatrisation', en: 'Healing' }, d: 12 }, { n: { fr: 'Dent définitive', en: 'Final tooth' }, d: 3 },
     ] },
   },

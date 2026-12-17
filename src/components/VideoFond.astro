@@ -1,16 +1,15 @@
 ---
 // The intro video as a background: its still at once, then a silent loop once the page has loaded (the still only, for visitors
-// who asked for less motion), with a sound control only when the film has sound. Until a video exists, the working version shows the placeholder photo.
-import { DRAFT } from '../config';
+// who asked for less motion), with a sound control only when the film has sound. Stock footage carries a small caption saying so.
 import { asset, type Lang } from '../i18n';
-interface Props { video: { titre: Record<Lang, string>; src: string; poster: string; posterPetit?: string; son?: boolean }; lang: Lang }
-const { video, lang } = Astro.props;
+interface Props { video: { titre: Record<Lang, string>; src: string; poster: string; posterPetit?: string; son?: boolean }; lang: Lang; legende?: string }
+const { video, lang, legende } = Astro.props;
 const src = video.src && asset(video.src);
-const image = video.poster ? asset(video.poster) : DRAFT ? asset('video-attente.webp') : '';
+const image = video.poster ? asset(video.poster) : '';
 const son = video.son !== false;
 const L = {
-  fr: { alt: 'Parapentiste en vol au-dessus de montagnes enneigées', son: 'Activer le son', muet: 'Couper le son' },
-  en: { alt: 'Paraglider flying above snow-capped mountains', son: 'Turn sound on', muet: 'Mute' },
+  fr: { son: 'Activer le son', muet: 'Couper le son' },
+  en: { son: 'Turn sound on', muet: 'Mute' },
 }[lang];
 ---
 <div class="fond-video">
@@ -24,9 +23,8 @@ const L = {
         </div>
       )}
     </>
-  ) : image ? (
-    <img src={image} alt={L.alt} width="640" height="755" fetchpriority="high" decoding="async" />
   ) : null}
+  {legende && <p class="fond-legende">{legende}</p>}
 </div>
 <script>
   const v = document.getElementById('video-intro') as HTMLVideoElement | null;

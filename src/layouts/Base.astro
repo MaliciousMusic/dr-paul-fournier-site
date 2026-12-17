@@ -6,12 +6,11 @@ import { NAV, nomCat } from '../data/categories';
 import { grapheBase } from '../seo';
 import police from '@fontsource-variable/oswald/files/oswald-latin-wght-normal.woff2?url';
 import texte from '@fontsource-variable/jost/files/jost-latin-wght-normal.woff2?url';
-import Todo from '../components/Todo.astro';
 import Logo from '../components/Logo.astro';
 import Topo from '../components/Topo.astro';
 
-interface Props { lang: Lang; titre: string; description: string; chemin?: string; ld?: object[]; sansTraduction?: boolean; ouverture?: boolean; affiche?: string; affichePetite?: string }
-const { lang, titre, description, chemin = '', ld = [], sansTraduction = false, ouverture = false, affiche = '', affichePetite = '' } = Astro.props;
+interface Props { lang: Lang; titre: string; description: string; chemin?: string; ld?: object[]; sansTraduction?: boolean; ouverture?: boolean; affiche?: string; affichePetite?: string; horsIndex?: boolean }
+const { lang, titre, description, chemin = '', ld = [], sansTraduction = false, ouverture = false, affiche = '', affichePetite = '', horsIndex = false } = Astro.props;
 const t = UI[lang];
 const site = Astro.site!;
 const canon = new URL(href(lang, chemin), site).href;
@@ -36,12 +35,12 @@ const MOTS = {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{titre}</title>
     <meta name="description" content={description} />
-    <meta name="robots" content={DRAFT ? 'noindex, nofollow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'} />
+    <meta name="robots" content={DRAFT ? 'noindex, nofollow' : horsIndex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'} />
     <meta name="keywords" content={MOTS[lang]} />
     {/* Search Console and Bing Webmaster Tools ownership: the codes are set on the host at launch, nothing in the repo */}
     {import.meta.env.PUBLIC_GOOGLE_VERIFICATION && <meta name="google-site-verification" content={import.meta.env.PUBLIC_GOOGLE_VERIFICATION} />}
     {import.meta.env.PUBLIC_BING_VERIFICATION && <meta name="msvalidate.01" content={import.meta.env.PUBLIC_BING_VERIFICATION} />}
-    <link rel="canonical" href={canon} />
+    {!horsIndex && <link rel="canonical" href={canon} />}
     {!sansTraduction && <>
       <link rel="alternate" hreflang="fr" href={alt('fr')} />
       <link rel="alternate" hreflang="en" href={alt('en')} />
@@ -136,7 +135,7 @@ const MOTS = {
       </div>
       <div class="sous-tete">
         <a class="btn" href={appel}><span class="cta-in"><svg class="cta-tel" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h3.5L11 8 8.5 9.5c1 2.5 3.5 5 6 6L16 13l5 1.500V18c0 1.500-1 3-3 3C10 21 3 14 3 6c0-1.500 1.500-3 3-3Z" /></svg>{t.appelerCourt}</span></a>
-        <a class="btn" href={href(lang, 'confreres')}><span class="cta-in"><svg class="cta-tel" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h3.5L11 8 8.5 9.5c1 2.5 3.5 5 6 6L16 13l5 1.500V18c0 1.500-1 3-3 3C10 21 3 14 3 6c0-1.500 1.500-3 3-3Z" /></svg>{t.adresser}</span></a>
+        <a class="btn" href={href(lang, 'confreres')}><span class="cta-in"><svg class="cta-tel" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/><path d="M9 14h6m-2.5-2.5L15 14l-2.5 2.5"/></svg>{t.adresser}</span></a>
       </div>
     </header>
     <script>
@@ -147,6 +146,7 @@ const MOTS = {
         const suit = () => {
           prevu = false;
           const y = scrollY, d = y - avant;
+          tete?.classList.toggle('deroule', y > 8); // the dividing rule only once the page moves under the header
           if (Math.abs(d) < 6) return;
           const ouvert = !!document.querySelector('details.mobile[open]');
           tete?.classList.toggle('cachee', d > 0 && y > (tete?.offsetHeight || 120) && !ouvert);
@@ -200,7 +200,7 @@ const MOTS = {
       // Titles never cut a word: when a word is wider than its box, the title steps down until it fits,
       // and every title of the same grid takes the smallest size, so the tiles stay alike. Without JavaScript, CSS breaks the word.
       (function () {
-        var SEL = 'main h1:not(.accueil-nom), main h2, main h3, .pied-nom';
+        var SEL = 'main h1:not(.accueil-nom), main h2, main h3';
         document.documentElement.classList.add('ajuste');
         function ajuste() {
           var titres = [].slice.call(document.querySelectorAll(SEL)), groupes = new Map(), groupeDe = new Map();

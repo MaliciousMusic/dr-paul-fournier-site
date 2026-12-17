@@ -4,7 +4,7 @@ import type { APIRoute } from 'astro';
 import { EQUIPE, LIEUX, PRATICIEN, adresseComplete } from '../config';
 import { PRATIQUES } from '../data/pratiques';
 import { CONTENU } from '../data/pratiques-contenu';
-import { CATEGORIES } from '../data/categories';
+import { ACTIVE, CATEGORIES } from '../data/categories';
 import { href } from '../i18n';
 
 export const GET: APIRoute = ({ site }) => {
@@ -32,13 +32,13 @@ export const GET: APIRoute = ({ site }) => {
     '',
     '## Pages',
     `- [Accueil](${url()})`,
-    ...(Object.keys(CATEGORIES) as (keyof typeof CATEGORIES)[]).map((c) => `- [${CATEGORIES[c].nom.fr}](${url(c)}) : ${CATEGORIES[c].phrase.fr}`),
+    ...(Object.keys(CATEGORIES) as (keyof typeof CATEGORIES)[]).filter(ACTIVE).map((c) => `- [${CATEGORIES[c].nom.fr}](${url(c)}) : ${CATEGORIES[c].phrase.fr}`),
     '',
     '## Questions fréquentes',
     ...PRATIQUES.flatMap((p) => (CONTENU[p.slug]?.faq ?? []).map((f) => `- ${f.q.fr} ${f.r.fr} (${url(`pratiques/${p.slug}`)})`)),
     '',
     '## Pour les confrères',
-    `- [Adresser un patient](${url('confreres')}) : contact direct avec le Dr Fournier.`,
+    `- [Adresser un patient](${url('confreres')}) : par téléphone au cabinet de Jaude, le Dr Fournier rappelle.`,
     '',
   ].join('\n');
   return new Response(texte, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });

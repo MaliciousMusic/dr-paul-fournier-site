@@ -1,8 +1,9 @@
 ---
 // The contour lines behind a block, seen from above.
 // Still: drawn by the browser from public/topo.svg as a repeated pattern (no script, or reduced motion).
-// Moving: a canvas redraws the same kind of terrain a few times a second while it slowly rises and shifts,
-// so the lines roll across the block like a swell. Only while the block is on screen.
+// Moving: one terrain for the whole page, in page coordinates. Each block's canvas shows its own window of it,
+// so the header, the page title and the footer join without a seam, and the lines roll slowly like a swell.
+// Only while the block is on screen.
 // The SVG is kept out of CSS on purpose: as a background picture, Lighthouse counted it as the largest thing on the page.
 import { asset } from '../i18n';
 const { id } = Astro.props as { id: string };
@@ -11,15 +12,16 @@ const { id } = Astro.props as { id: string };
   <defs><pattern id={`topo-${id}`} width="1200" height="675" patternUnits="userSpaceOnUse"><use href={asset('topo.svg#lignes')} /></pattern></defs>
   <rect width="100%" height="100%" fill={`url(#topo-${id})`} />
 </svg>
-<canvas class="topo-fond topo-anim" data-graine={id} aria-hidden="true"></canvas>
+<canvas class="topo-fond topo-anim" aria-hidden="true"></canvas>
 
 <script>
   // Same terrain as tools/topo.py: a steady slope plus broad relief, one line every ~10 px.
   // Animated: the whole terrain rises slowly (lines travel down the slope) and each wave of relief drifts at its own pace.
   const W = 1200, H = 675, PENTE_X = 72, PENTE_Y = 54;
-  const CASE = 9;          // marching-squares cell, CSS px
-  const IPS = 24;          // frames per second, enough for a slow motion
-  const MONTEE = 0.45;     // levels per second the terrain rises
+  const CASE = 10;         // marching-squares cell, CSS px
+  const IPS = 15;          // frames per second, enough for a slow motion
+  const MONTEE = 0.16;     // levels per second the terrain rises: slow, soothing
+  const DERIVE = 0.22;     // how fast each wave of relief drifts, relative
   const calme = matchMedia('(prefers-reduced-motion: reduce)');
 
   type Onde = { a: number; kx: number; ky: number; ph: number; w: number };
@@ -31,7 +33,7 @@ const { id } = Astro.props as { id: string };
     for (let kx = -3; kx <= 3; kx++)
       for (let ky = -2; ky <= 2; ky++) {
         if (!kx && !ky) continue;
-        ondes.push({ a: gauss() / (kx * kx + ky * ky) ** 0.75, kx: (2 * Math.PI * kx) / W, ky: (2 * Math.PI * ky) / H, ph: alea() * 2 * Math.PI, w: (alea() - 0.5) * 0.5 });
+        ondes.push({ a: gauss() / (kx * kx + ky * ky) ** 0.75, kx: (2 * Math.PI * kx) / W, ky: (2 * Math.PI * ky) / H, ph: alea() * 2 * Math.PI, w: (alea() - 0.5) * DERIVE });
       }
     // relief as steep as the slope on average, like the still pattern: no flat patches, no crowded ones
     let g = 0, n = 0;
@@ -45,32 +47,39 @@ const { id } = Astro.props as { id: string };
     return ondes;
   }
 
+  const TERRAIN = terrain('drpaulfournier'); // one terrain shared by every canvas of the page
+  const T0 = performance.now();               // one clock: every window moves together
+
   function anime(toile: HTMLCanvasElement) {
     const ctx = toile.getContext('2d');
     if (!ctx) return;
-    const ondes = terrain(toile.dataset.graine || 'topo');
+    const ondes = TERRAIN;
     // the ink of the page, at a fifth of its strength
     const encre = `color-mix(in srgb, ${getComputedStyle(toile).getPropertyValue('--encre').trim() || '#1b1916'} 20%, transparent)`;
     let l = 0, h = 0, nx = 0, ny = 0, z = new Float32Array(0), cx: Float32Array[] = [], sx: Float32Array[] = [], cy: Float32Array[] = [], sy: Float32Array[] = [];
 
     const taille = () => {
-      const r = toile.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
-      l = r.width; h = r.height;
+      const b = toile.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
+      l = b.width; h = b.height;
       toile.width = Math.round(l * dpr); toile.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       nx = Math.ceil(l / CASE) + 1; ny = Math.ceil(h / CASE) + 1;
       z = new Float32Array(nx * ny);
       cx = ondes.map(() => new Float32Array(nx)); sx = ondes.map(() => new Float32Array(nx));
       cy = ondes.map(() => new Float32Array(ny)); sy = ondes.map(() => new Float32Array(ny));
-      ondes.forEach((o, k) => { for (let j = 0; j < ny; j++) { cy[k][j] = Math.cos(o.ky * j * CASE); sy[k][j] = Math.sin(o.ky * j * CASE); } });
     };
 
     const dessine = (t: number) => {
       // cos(a + b) = cos a cos b - sin a sin b: rows and columns computed once, then only products
-      ondes.forEach((o, k) => { for (let i = 0; i < nx; i++) { const a = o.kx * i * CASE + o.ph + o.w * t; cx[k][i] = Math.cos(a); sx[k][i] = Math.sin(a); } });
+      // where this window sits on the page: the terrain is laid on the page, not on the block
+      const r = toile.getBoundingClientRect(), ox = r.left + scrollX, oy = r.top + scrollY;
+      ondes.forEach((o, k) => {
+        for (let i = 0; i < nx; i++) { const a = o.kx * (ox + i * CASE) + o.ph + o.w * t; cx[k][i] = Math.cos(a); sx[k][i] = Math.sin(a); }
+        for (let j = 0; j < ny; j++) { const a = o.ky * (oy + j * CASE); cy[k][j] = Math.cos(a); sy[k][j] = Math.sin(a); }
+      });
       const montee = MONTEE * t;
       for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
-        let v = (PENTE_X * i * CASE) / W + (PENTE_Y * j * CASE) / H - montee;
+        let v = (PENTE_X * (ox + i * CASE)) / W + (PENTE_Y * (oy + j * CASE)) / H - montee;
         for (let k = 0; k < ondes.length; k++) v += ondes[k].a * (cx[k][i] * cy[k][j] - sx[k][i] * sy[k][j]);
         z[j * nx + i] = v;
       }
@@ -94,7 +103,8 @@ const { id } = Astro.props as { id: string };
       ctx.strokeStyle = encre; ctx.lineWidth = 1; ctx.stroke();
     };
 
-    let vu = false, id = 0, dernier = 0, t0 = performance.now();
+    let vu = false, id = 0, dernier = 0;
+    const t0 = T0;
     const boucle = (now: number) => {
       id = requestAnimationFrame(boucle);
       if (now - dernier < 1000 / IPS) return;
@@ -112,5 +122,13 @@ const { id } = Astro.props as { id: string };
     calme.addEventListener('change', marche);
   }
 
-  if (!calme.matches) document.querySelectorAll<HTMLCanvasElement>('canvas.topo-anim').forEach(anime);
+  // The still pattern shows first; the moving lines start once the page has loaded and the browser is idle,
+  // one canvas per idle slot, so they never delay the first display or the first tap
+  const lance = () => {
+    const toiles = [...document.querySelectorAll<HTMLCanvasElement>('canvas.topo-anim')];
+    const suivante = () => { const t = toiles.shift(); if (!t) return; anime(t); repos(suivante); };
+    suivante();
+  };
+  const repos = (f: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(f, { timeout: 1500 }) : setTimeout(f, 200));
+  if (!calme.matches) (document.readyState === 'complete' ? repos(lance) : addEventListener('load', () => repos(lance), { once: true }));
 </script>

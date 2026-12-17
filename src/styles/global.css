@@ -30,10 +30,10 @@ p { margin: 0 0 1em; }
 }
 
 /* Every heading in the same face and spacing: Oswald, uppercase. Sizes follow the scale at the end of this file. */
-main h1:where(:not(.accueil-nom)), main h2, main h3, .pied-nom { margin: 0 0 14px; font: normal 400 clamp(24px, 2.4vw, 34px) / 1.12 var(--impact); letter-spacing: var(--espace); text-transform: uppercase; color: inherit; overflow-wrap: anywhere; }
+main h1:where(:not(.accueil-nom)), main h2, main h3 { margin: 0 0 14px; font: normal 400 clamp(24px, 2.4vw, 34px) / 1.12 var(--impact); letter-spacing: var(--espace); text-transform: uppercase; color: inherit; overflow-wrap: anywhere; }
 main h2 > a { text-decoration: none; }
 /* with the script in Base.astro, a word too wide shrinks its title instead of being cut */
-.ajuste :is(main h1, main h2, main h3, .pied-nom) { overflow-wrap: normal; }
+.ajuste :is(main h1, main h2, main h3) { overflow-wrap: normal; }
 /* body text: a long word or address goes to the line only when it cannot fit whole */
 p, li, dd, td, th, label { overflow-wrap: break-word; }
 
@@ -110,7 +110,6 @@ p, li, dd, td, th, label { overflow-wrap: break-word; }
 .barres i { display: block; height: 2px; background: currentColor; }
 .mobile { display: none; }
 @media (max-width: 1200px) {
-  :root { --tete: 108px; }
   .nav { display: none; }
   .mobile { display: block; margin-left: auto; }
   .sous-tete .btn { min-height: 48px; line-height: 1.2; }
@@ -163,14 +162,13 @@ p, li, dd, td, th, label { overflow-wrap: break-word; }
 a.tuile:hover { background: var(--encre); color: var(--fond); }
 .tuile h2, .tuile h3 { margin-bottom: 12px; }
 .tuile p { margin: 0; font-size: 0.82rem; line-height: 1.5; opacity: 0.78; }
-.tuile-large { grid-column: span 2; }
 .fleche { margin-top: auto; padding-top: 12px; font-size: 0.8rem; font-weight: 600; }
 .fleche::after { content: ' →'; display: inline-block; margin-left: 6px; transition: transform 0.18s ease; }
 a.tuile:hover .fleche::after { transform: translateX(6px); }
 .liens { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; margin: auto 0 0; padding: 0; list-style: none; }
 .liens a { display: block; padding: 8px 0; border-top: 1px solid var(--encre); text-decoration: none; line-height: 1.35; font-size: 0.86rem; transition: padding-left 0.15s ease; }
 .liens a:hover { font-weight: 600; padding-left: 8px; }
-@media (max-width: 980px) { .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tuile-large { grid-column: 1 / -1; } }
+@media (max-width: 980px) { .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .liens { grid-template-columns: 1fr; } }
 .bento-deux { grid-template-columns: repeat(2, minmax(0, 1fr)); border-left: 0; border-top: 0; }
 .bento-deux .tuile { min-height: clamp(150px, 16vw, 220px); }
@@ -253,12 +251,6 @@ a.tuile:hover .fleche::after { transform: translateX(6px); }
 /* video and audio */
 .video { position: relative; aspect-ratio: 16/9; overflow: hidden; background: var(--encre); color: var(--fond); display: grid; place-items: center; text-align: center; padding: 14px; }
 .video video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.video-attente img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
-.video-attente::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, color-mix(in srgb, var(--encre) 85%, transparent), color-mix(in srgb, var(--encre) 0%, transparent) 55%); }
-.video-rond { position: relative; z-index: 1; width: 64px; height: 64px; background: var(--fond); }
-.video-rond::after { content: ''; position: absolute; left: 25px; top: 20px; border-left: 18px solid var(--encre); border-block: 12px solid transparent; }
-.video-legende { position: absolute; z-index: 1; left: 14px; right: 14px; bottom: 10px; text-align: left; line-height: 1.35; font-size: 0.84rem; }
-.video-legende strong { font-weight: 600; }
 .videos { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); gap: 1px; background: var(--encre); border: 1px solid var(--encre); }
 .ligne-media { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; border-top: 1px solid var(--encre); padding: 14px 0; }
 a.ligne-media { transition: padding-left 0.15s ease; }
@@ -292,7 +284,6 @@ a.ligne-media:hover { padding-left: 8px; }
 .pied-grille { display: grid; gap: 18px clamp(18px, 3vw, 44px); grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); padding: clamp(18px, 2.4vw, 32px) var(--bord); }
 .pied ul { list-style: none; margin: 0; padding: 0; display: grid; align-content: start; gap: 3px; }
 .pied-geo { font-weight: 600; letter-spacing: 0.1em; }
-.pied-nom { margin: 0 var(--bord); font-size: clamp(32px, 5vw, 72px); line-height: 1.05; }
 .pied-bas { margin: 0; padding: 12px var(--bord) 16px; font-size: 0.76rem; opacity: 0.8; }
 
 /* phones: same content, tighter, so nothing turns into a long scroll */
@@ -304,9 +295,6 @@ a.ligne-media:hover { padding-left: 8px; }
   .annexes .tuile h2 { margin: 0; }
   .annexes .tuile p { display: none; }
   .annexes .tuile:last-child:nth-child(odd) { grid-column: 1 / -1; }
-  .pied { font-size: 0.78rem; }
-  .pied-grille { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .pied-grille > :first-child { grid-column: 1 / -1; }
   .tableau th, .tableau td { padding: 9px 4px; font-size: 0.78rem; overflow-wrap: anywhere; }
 }
 @media (max-width: 340px) { .marque-nom { font-size: 0.8rem; } }
@@ -315,22 +303,17 @@ a.ligne-media:hover { padding-left: 8px; }
 ol.etapes { margin: 0; padding: 0; list-style: none; counter-reset: e; display: grid; gap: 12px; }
 ol.etapes li { counter-increment: e; display: grid; grid-template-columns: 2.2em minmax(0, 1fr); gap: 10px; align-items: baseline; }
 ol.etapes li::before { content: counter(e, decimal-leading-zero); font-family: var(--impact); font-size: 1.15em; }
-.faq details { border-top: 1px solid var(--encre); }
-.faq details:last-of-type { border-bottom: 1px solid var(--encre); }
 .faq summary { display: flex; justify-content: space-between; gap: 16px; align-items: center; min-height: 48px; padding: 12px 0; cursor: pointer; font-weight: 500; list-style: none; }
 .faq summary::-webkit-details-marker { display: none; }
 .faq summary::after { content: '+'; font-size: 1.4em; line-height: 1; flex: none; transition: transform 0.2s ease; }
 .faq details[open] summary::after { transform: rotate(45deg); }
 .faq details p { margin: 0 0 16px; }
 
-/* Phones: footer readable and every phone number easy to tap */
+/* Phones: every phone number in the footer easy to tap */
 @media (max-width: 640px) {
-  .pied { font-size: 0.86rem; }
-  .pied-grille { grid-template-columns: minmax(0, 1fr); }
-  .pied a[href^='tel:'], .pied a[href^='mailto:'] { display: inline-flex; align-items: center; min-height: 40px; }
+  .pied a[href^='tel:'], .pied a[href^='mailto:'] { display: inline-flex; align-items: center; min-height: 44px; }
   .pied ul { gap: 10px; }
 }
-
 
 /* Moving contour lines: once the canvas draws them, the still pattern under it steps aside */
 svg.topo-fond:has(+ .topo-anim.vivant) { display: none; }
@@ -380,7 +363,6 @@ body { font-size: var(--t-texte); }
 main h2 { font-size: var(--t-section); line-height: 1.08; }
 main h3, .tuile h2, .tuile h3, .membre h3, .legal-texte h2 { font-size: var(--t-carte); line-height: 1.15; }
 .tete-page h1 { font-size: var(--t-display); font-weight: 300; line-height: 0.98; letter-spacing: 0.03em; }
-.pied-nom { font-size: var(--t-geant); font-weight: 300; line-height: 0.95; letter-spacing: 0.02em; }
 .chapo, .bref { font-size: var(--t-chapo); line-height: 1.5; }
 .note, .tete-page-haut, .sur, .tuile p { font-size: var(--t-meta); }
 .faq summary { font-size: clamp(0.95rem, 0.9rem + 0.25vw, 1.08rem); }
@@ -427,7 +409,7 @@ a.tuile:hover { background: var(--encre); }
 .tete { position: sticky; }
 .tete-haut, .sous-tete { background: none; }
 /* titles break into lines of even length: no last line with a single word or sign */
-main h1, main h2, main h3, .pied-nom, summary { text-wrap: balance; }
+main h1, main h2, main h3, summary { text-wrap: balance; }
 p, li, dd { text-wrap: pretty; }
 
 /* ---------- Reading aids: boxes, key facts, a duration chart, steps as cards ---------- */
@@ -511,3 +493,40 @@ p, li, dd { text-wrap: pretty; }
   .pied-lieux { grid-template-columns: minmax(0, 1fr); }
   .pied-tel { min-height: 44px; }
 }
+
+/* stock footage on the landing is labelled as such */
+.fond-legende { position: absolute; left: var(--bord); bottom: calc(var(--bande) / 2 + 10px); z-index: 1; margin: 0; padding: 4px 10px; border-radius: var(--r-s); background: color-mix(in srgb, var(--encre) 72%, transparent); color: var(--fond); font-size: var(--t-meta); letter-spacing: 0.08em; }
+/* a page without its own film: the left column takes the whole width, the key facts line up four across */
+.split:has(> :only-child) { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 900px) { .split:has(> :only-child) .faits { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+/* at the top of a page, header and page title are one field of lines: no rule between them until the page scrolls */
+.tete { border-bottom-color: transparent; transition: transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.2s ease; }
+.tete.deroule { border-bottom-color: color-mix(in srgb, var(--encre) 30%, transparent); }
+
+/* ---------- Readability (audit) ----------
+   Running text in normal case: capitals are kept for titles, navigation, buttons and small labels only. */
+body { text-transform: none; letter-spacing: 0.012em; }
+.nav a, .mobile-in a, .btn, .burger, .marque, .sur, .fil, .tete-page-haut, .fleche, .fait-l, .pied-titre, .pied-geo, .legal-etiquette, .legal-maj,
+.legal-lignes dt, .lieu dt, .horaires summary, .fond-legende, .reperes a, .membre h3, .tuile h2, .tuile h3, .frise-date, .duree-legende b, .pied-lieu strong, .pied-tel { text-transform: uppercase; letter-spacing: 0.07em; }
+.bref strong { text-transform: uppercase; letter-spacing: 0.06em; }
+/* contrast: every faded text at least 4.5:1 on the page white and the card white */
+.legal-sommaire a::before { opacity: 0.75; }
+.legal-num { opacity: 0.75; }
+.fait-l { opacity: 0.78; }
+.etape-n { opacity: 0.6; }
+.pied-titre { opacity: 0.8; }
+/* tap targets: every link that stands alone is at least 44 px high, inline links at least 24 px */
+.fil a, .legal-autres a { display: inline-flex; align-items: center; min-height: 32px; }
+.legal-sommaire a { min-height: 40px; align-items: center; }
+.lieu dd a[href^='tel:'], .pied-liens a, .pied-tel, .mobile-in a { min-height: 44px; display: inline-flex; align-items: center; }
+.contenu a, .boite a, .legal-texte a { padding-block: 3px; }
+
+/* Practice pages: "pour qui" and the key facts share the left column, as tall as the duration chart beside them */
+.duo-col { display: grid; grid-template-rows: auto 1fr; gap: var(--jeu); }
+.duo-col .faits { grid-auto-rows: 1fr; }
+.duo-col .fait { display: flex; flex-direction: column; justify-content: center; }
+.duo-col:only-child .faits { grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); }
+.duo .boite > h2, .duo .boite > p:last-child { margin-bottom: 0; }
+.split .bref:last-child { margin-bottom: 0; }
+.section:has(+ .section-serre) { padding-bottom: clamp(14px, 2vw, 28px); }
+.tete { background-clip: padding-box; } /* the transparent rule shows the lines under it, not a pale strip */

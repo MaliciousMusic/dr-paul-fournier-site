@@ -11,8 +11,8 @@ const lang = Astro.props.lang as Lang;
 const t = UI[lang];
 const C = {
   fr: {
-    seo: `Adresser un patient au Dr Paul Fournier, ${PRATICIEN.ville}`, desc: `Chirurgiens-dentistes et médecins : adressez un patient au Dr Paul Fournier à ${PRATICIEN.ville}, pour les situations concernées, avec un contact direct par e-mail.`,
-    chapo: 'Un cas précis à nous confier ? Vous écrivez, le Dr Fournier vous répond directement.', sur: 'Pour les praticiens',
+    seo: `Adresser un patient au Dr Paul Fournier, ${PRATICIEN.ville}`, desc: `Chirurgiens-dentistes et médecins : adressez un patient au Dr Paul Fournier à ${PRATICIEN.ville} (implants, greffes, dents de sagesse, anesthésie générale).`,
+    chapo: 'Un cas précis à nous confier ? Contactez le cabinet : le Dr Fournier vous rappelle.', sur: 'Pour les praticiens',
     casT: 'Les situations où nous pouvons vous aider',
     cas: ['Manque d’os avant la pose d’un implant', 'Reconstruction complète d’une ou deux arcades', 'Dents de sagesse difficiles', 'Chirurgie plastique parodontale', 'Patients très anxieux, chirurgie sous anesthésie générale à la clinique'],
     casNote: 'liste et critères à préciser avec Paul',
@@ -22,8 +22,8 @@ const C = {
     ecrire: 'Écrire au Dr Fournier', appeler: 'Appeler le cabinet', sujet: 'Adressage d’un patient',
   },
   en: {
-    seo: `Refer a patient to Dr Paul Fournier, ${PRATICIEN.ville}`, desc: `Dentists and physicians: refer a patient to Dr Paul Fournier in ${PRATICIEN.ville}, France, for suitable cases, with direct contact by e-mail.`,
-    chapo: 'Have a specific case to refer? Write in and Dr Fournier will answer you directly.', sur: 'For practitioners',
+    seo: `Refer a patient to Dr Paul Fournier, ${PRATICIEN.ville}`, desc: `Dentists and physicians: refer a patient to Dr Paul Fournier in ${PRATICIEN.ville}, France (implants, grafts, wisdom teeth, general anaesthesia).`,
+    chapo: 'Have a specific case to refer? Contact the practice: Dr Fournier will call you back.', sur: 'For practitioners',
     casT: 'Where we can help',
     cas: ['Insufficient bone before implant placement', 'Full reconstruction of one or both arches', 'Difficult wisdom teeth', 'Periodontal plastic surgery', 'Very anxious patients, surgery under general anaesthesia at the clinic'],
     casNote: 'list and criteria to be specified with Paul',

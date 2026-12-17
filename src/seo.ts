@@ -60,8 +60,13 @@ export function grapheBase(site: URL, lang: Lang) {
       image: new URL(asset('og.png'), site).href,
       logo: new URL(asset('apple-touch-icon.png'), site).href,
       medicalSpecialty: 'Dentistry',
+      // the main practice (Jaude) carries the organisation's address and phone
+      address: { '@type': 'PostalAddress', streetAddress: LIEUX[0].adresse, postalCode: LIEUX[0].cp, addressLocality: LIEUX[0].ville, addressRegion: 'Auvergne-Rhône-Alpes', addressCountry: 'FR' },
+      ...(LIEUX[0].telephone && { telephone: telIntl(LIEUX[0].telephone) }),
+      priceRange: '€€',
+      currenciesAccepted: 'EUR',
       founder: { '@id': idPersonne(site) },
-      employee: [{ '@id': idPersonne(site) }, ...EQUIPE.map((m) => ({ '@type': 'Person', name: `${m.prenom} ${m.nom}`.trim(), ...(m.role[lang] && { jobTitle: m.role[lang] }) }))],
+      employee: [{ '@id': idPersonne(site) }, ...EQUIPE.filter((m) => m.nom).map((m) => ({ '@type': 'Person', name: `${m.prenom} ${m.nom}`.trim(), ...(m.role[lang] && { jobTitle: m.role[lang] }) }))],
       hasOfferCatalog: {
         '@type': 'OfferCatalog',
         name: lang === 'fr' ? 'Soins et chirurgie dentaire' : 'Dental care and surgery',
@@ -69,7 +74,6 @@ export function grapheBase(site: URL, lang: Lang) {
       },
       knowsLanguage: ['fr', 'en'],
       areaServed: [...new Set(LIEUX.map((l) => l.ville).filter(Boolean))].map((name) => ({ '@type': 'City', name })),
-      ...(PRATICIEN.telephone && { telephone: telIntl(PRATICIEN.telephone) }),
       ...(lieux.length && { department: lieux.map((l) => ({ '@id': l['@id'] })) }),
     },
     ...lieux,

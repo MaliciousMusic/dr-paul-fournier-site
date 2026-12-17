@@ -14,7 +14,10 @@ const C = {
   fr: { titre: 'Articles et presse', seo: `Articles et presse, Dr Paul Fournier, ${PRATICIEN.ville}`, chapo: 'Comprendre avant de décider, et ce qui a été dit ailleurs.', desc: `Les articles du Dr Paul Fournier, chirurgien-dentiste à ${PRATICIEN.ville}, et ses passages dans la presse et les podcasts.`, art: 'Articles', presse: 'Presse et podcasts', voir: 'Voir', aFaire: 'articles à écrire', pl: 'brouillon' },
   en: { titre: 'Articles and press', seo: `Articles and press, Dr Paul Fournier, ${PRATICIEN.ville}`, chapo: 'Understand before deciding, and what has been said elsewhere.', desc: `Articles by Dr Paul Fournier, dental surgeon in ${PRATICIEN.ville}, France, and his appearances in the press and podcasts.`, art: 'Articles', presse: 'Press and podcasts', voir: 'See', aFaire: 'articles to write', pl: 'draft' },
 }[lang];
-const articles = (await getCollection('articles')).filter((a) => a.data.langue === lang && (DRAFT || !a.data.brouillon));
+const tous = (await getCollection('articles')).filter((a) => DRAFT || !a.data.brouillon);
+const dansLaLangue = tous.filter((a) => a.data.langue === lang);
+// No article in English yet: the English page lists the French ones, marked as such, rather than an empty heading
+const articles = dansLaLangue.length ? dansLaLangue : tous.filter((a) => a.data.langue === 'fr');
 const fmt = new Intl.DateTimeFormat(lang === 'fr' ? 'fr-FR' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 const ld = [
   ...PRESSE.filter((p) => p.podcast).map((p) => ({ '@type': 'PodcastEpisode', name: p.titre, url: p.lien, datePublished: p.date, partOfSeries: { '@type': 'PodcastSeries', name: p.media }, actor: { '@id': idPersonne(site) } })),
@@ -28,8 +31,8 @@ const ld = [
       <div>
         <h2>{C.art}</h2>
         {articles.map((a) => (
-          <a class="ligne-media" href={href(lang, `articles/${a.id}`)} style="text-decoration:none">
-            <div><strong>{a.data.titre}</strong><br /><span class="note">{a.data.description}</span></div>
+          <a class="ligne-media" href={href(a.data.langue, `articles/${a.id}`)} hreflang={a.data.langue !== lang ? a.data.langue : undefined} style="text-decoration:none">
+            <div><strong lang={a.data.langue !== lang ? a.data.langue : undefined}>{a.data.titre}</strong>{a.data.langue !== lang && <span class="note"> (in French)</span>}<br /><span class="note" lang={a.data.langue !== lang ? a.data.langue : undefined}>{a.data.description}</span></div>
           </a>
         ))}
       </div>

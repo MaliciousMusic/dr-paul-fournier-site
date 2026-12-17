@@ -23,7 +23,7 @@ export const UI = {
     mentions: 'Mentions légales',
     confidentialite: 'Confidentialité',
     conditions: 'Conditions d’utilisation',
-    accesSoins: "Chacun a droit à l'accès à la prévention et aux soins, sans discrimination.",
+    accesSoins: 'Chacun a droit à l’accès à la prévention et aux soins, sans discrimination.',
     prudence: 'Chaque situation est différente. Seule une consultation permet de savoir ce qui convient, et aucun résultat ne peut être garanti.',
     skip: 'Aller au contenu',
     accueil: 'Accueil',

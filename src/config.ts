@@ -11,7 +11,7 @@ export const PRATICIEN = {
   titre: { fr: 'Chirurgien-dentiste', en: 'Dental surgeon' },
   // Wording required by the Order for a practitioner without the oral surgery qualification. To replace if Paul holds it.
   orientation: {
-    fr: "Oriente sa pratique aux actes d'odontologie chirurgicale",
+    fr: 'Oriente sa pratique aux actes d’odontologie chirurgicale',
     en: 'Practice focused on surgical dentistry',
   },
   ville: 'Clermont-Ferrand',
@@ -23,7 +23,7 @@ export const PRATICIEN = {
   statut: 'Entrepreneur individuel, SIREN 752 893 107',
   siret: '752 893 107 00066', // registered office, Jaude
   diplome: { fr: 'Diplôme d’État de docteur en chirurgie dentaire, Université Clermont-Ferrand 1, 2012', en: 'State doctorate in dental surgery, Université Clermont-Ferrand 1, 2012' },
-  convention: { fr: 'Conventionné secteur 1 (tarifs de l’Assurance maladie, dépassements uniquement sur les actes hors nomenclature, après devis)', en: 'Contracted with French national health insurance, sector 1 (standard rates; extra fees only for procedures outside the national schedule, after a quote)' },
+  convention: { fr: 'Conventionné secteur 1 : soins courants au tarif de l’Assurance maladie ; prothèses et implants sur devis écrit, dans le respect des plafonds réglementaires', en: 'Contracted with French national health insurance, sector 1: routine care at national rates; prostheses and implants on a written quote, within regulatory caps' },
   assurance: '', // professional liability insurer and the area it covers: to ask Paul
   secteur: { fr: 'Conventionné secteur 1', en: 'Contracted with French national health insurance (sector 1)' },
 };
@@ -89,6 +89,6 @@ export const EQUIPE = [
 // 'cloudflare': Cloudflare Pages with the D1 mailing list. The legal notice, privacy page and form follow this switch.
 export const HEBERGEUR: 'ovh' | 'cloudflare' = (import.meta.env.PUBLIC_HOST as 'ovh' | 'cloudflare') || 'ovh';
 export const HEBERGEURS = {
-  ovh: { nom: 'OVH SAS', adresse: { fr: '2 rue Kellermann, 59100 Roubaix, France', en: '2 rue Kellermann, 59100 Roubaix, France' }, tel: '1007', ue: true },
+  ovh: { nom: 'OVH SAS', adresse: { fr: '2 rue Kellermann, 59100 Roubaix, France', en: '2 rue Kellermann, 59100 Roubaix, France' }, tel: '+33 9 72 10 10 07', ue: true },
   cloudflare: { nom: 'Cloudflare, Inc.', adresse: { fr: '101 Townsend St, San Francisco, CA 94107, États-Unis', en: '101 Townsend St, San Francisco, CA 94107, USA' }, tel: '+1 650 319 8930', ue: false },
 };

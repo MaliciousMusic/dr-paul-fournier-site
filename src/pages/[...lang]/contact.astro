@@ -11,13 +11,13 @@ export function getStaticPaths() { return localePaths(); }
 const lang = Astro.props.lang as Lang;
 const C = {
   fr: {
-    titre: 'Contact', seo: `Contact et rendez-vous, Dr Paul Fournier, ${PRATICIEN.ville} et Brioude`, desc: `Prendre rendez-vous avec le Dr Paul Fournier, chirurgien-dentiste à ${PRATICIEN.ville} et à Brioude : par téléphone, au cabinet ou à la clinique. Adresses et horaires.`,
+    titre: 'Contact', seo: `Rendez-vous, Dr Paul Fournier, ${PRATICIEN.ville} et Brioude`, desc: `Prendre rendez-vous avec le Dr Paul Fournier, chirurgien-dentiste à ${PRATICIEN.ville} et Brioude : téléphones et adresses des cabinets et de la clinique.`,
     chapo: 'Le rendez-vous se prend par téléphone. Vous aurez quelqu’un au bout du fil.',
     equipe: 'Le secrétariat vous répond et organise votre venue.', role: 'rôles et accord pour les nommer',
     donnees: 'Merci de ne pas envoyer d’informations médicales par e-mail. En cas d’urgence, composez le 15.',
   },
   en: {
-    titre: 'Contact', seo: `Contact and appointments, Dr Paul Fournier, ${PRATICIEN.ville} and Brioude`, desc: `Make an appointment with Dr Paul Fournier, dental surgeon in ${PRATICIEN.ville} and Brioude, France: by phone, at the practice or the clinic. Addresses and opening hours.`,
+    titre: 'Contact', seo: `Appointments, Dr Paul Fournier, ${PRATICIEN.ville}, Brioude`, desc: `Book an appointment with Dr Paul Fournier, dental surgeon in ${PRATICIEN.ville} and Brioude, France: phone numbers and addresses of the practices and the clinic.`,
     chapo: 'Appointments are made by phone. You will speak to a real person.',
     equipe: 'The secretariat will answer and organise your visit.', role: 'roles and consent to be named',
     donnees: 'Please do not send medical information by e-mail. In an emergency in France, call 15.',

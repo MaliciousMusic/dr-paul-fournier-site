@@ -2,7 +2,6 @@
 // The places side by side, each with its own phone call to action, and its opening hours folded underneath.
 import { JOURS, LIEUX, PRATICIEN, adresseComplete, telIntl } from '../config';
 import { UI, type Lang } from '../i18n';
-import Todo from './Todo.astro';
 const { lang } = Astro.props as { lang: Lang };
 const L = {
   fr: { adresse: 'Adresse', horaires: 'Horaires', tel: 'Téléphone', ferme: 'Fermé', jours: ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'] },
@@ -20,11 +19,11 @@ const plages = (p: [string, string][] | null) => (p === null ? '—' : p.length 
         <h2>{l.nom[lang]}</h2>
         <p class="note">{l.usage[lang]}</p>
         <dl>
-          <div><dt>{L.adresse}</dt><dd>{adresseComplete(l) || <Todo />}</dd></div>
-          <div><dt>{L.tel}</dt><dd>{tel ? <a href={`tel:${telIntl(tel)}`}>{tel}</a> : <Todo />}</dd></div>
+          <div><dt>{L.adresse}</dt><dd>{adresseComplete(l)}</dd></div>
+          <div><dt>{L.tel}</dt><dd>{tel && <a href={`tel:${telIntl(tel)}`}>{tel}</a>}</dd></div>
         </dl>
         {tel && <div class="actions"><a class="btn btn-plein" href={`tel:${telIntl(tel)}`}>{UI[lang].appeler}</a></div>}
-        <details class="horaires">
+        {JOURS.some((j) => l.horaires[j] !== null) && <details class="horaires">
           <summary>{L.horaires}<span class="horaires-signe" aria-hidden="true"></span></summary>
           <table>
             <caption class="visuellement-cache">{L.horaires}, {l.nom[lang]}</caption>
@@ -32,7 +31,7 @@ const plages = (p: [string, string][] | null) => (p === null ? '—' : p.length 
               {JOURS.map((j, i) => <tr><th scope="row">{L.jours[i]}</th><td>{plages(l.horaires[j])}</td></tr>)}
             </tbody>
           </table>
-        </details>
+        </details>}
       </article>
     );
   })}

@@ -34,7 +34,7 @@ const ld = [
   fil(site, lang, [{ nom: UI[lang].accueil, chemin: '' }, { nom: parent, chemin: 'articles' }, { nom: d.titre, chemin: `articles/${a.id}` }]),
 ];
 ---
-<Base lang={lang} titre={`${d.titre} | ${PRATICIEN.nom}`} description={d.description} chemin={`articles/${a.id}`} ld={ld} sansTraduction>
+<Base lang={lang} titre={`${d.titre} | ${PRATICIEN.nom}`.length <= 60 ? `${d.titre} | ${PRATICIEN.nom}` : d.titre} description={d.description} chemin={`articles/${a.id}`} ld={ld} sansTraduction>
   <TetePage lang={lang} titre={d.titre} parent={{ nom: parent, chemin: 'articles' }} />
   <section class="section">
     <article class="large etroit contenu">

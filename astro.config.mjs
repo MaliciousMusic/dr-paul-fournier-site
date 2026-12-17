@@ -11,7 +11,7 @@ export default defineConfig({
   integrations: [
     sitemap({
       lastmod: new Date(),
-      i18n: { defaultLocale: 'fr', locales: { fr: 'fr-FR', en: 'en' } },
+      i18n: { defaultLocale: 'fr', locales: { fr: 'fr', en: 'en' } },
     }),
   ],
 });

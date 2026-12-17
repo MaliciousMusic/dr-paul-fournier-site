@@ -3,7 +3,6 @@
 import { EQUIPE } from '../config';
 import { asset, type Lang } from '../i18n';
 import Topo from './Topo.astro';
-import Todo from './Todo.astro';
 const { lang } = Astro.props as { lang: Lang };
 const C = {
   fr: { titre: 'L’équipe', texte: 'Autour du Dr Paul Fournier, elles vous accueillent et vous accompagnent, au téléphone comme au cabinet.' },
@@ -24,7 +23,7 @@ const initiales = (p: (typeof EQUIPE)[number]) => `${p.prenom[0]}${p.nom ? p.nom
           : <><Topo id={`equipe-${p.id}`} /><span class="membre-initiales" aria-hidden="true">{initiales(p)}</span></>}
       </div>
       <h3>{p.prenom}{p.nom && <> {p.nom}</>}</h3>
-      <p class="membre-role">{p.role[lang] || <Todo />}</p>
+      <p class="membre-role">{p.role[lang] || (lang === 'fr' ? 'Équipe du cabinet' : 'Practice team')}</p>
     </article>
   ))}
 </section>

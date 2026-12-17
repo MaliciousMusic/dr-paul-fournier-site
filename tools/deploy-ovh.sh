@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Builds the live site and sends dist/ to the OVH web hosting, over SFTP (lftp mirror: only changed files, removed ones deleted).
+# Builds the live site and sends dist/ to the OVH web hosting, over SFTP (lftp mirror: only changed files, removed ones deleted,
+# except the search engines' verification files and OVH's own files, which are left alone).
 # Nothing secret here: the login comes from the environment or is asked for.
 #   OVH_SFTP_USER=xxxxx OVH_SFTP_HOST=ftp.clusterXXX.hosting.ovh.net ./tools/deploy-ovh.sh
 # Optional: PUBLIC_GOOGLE_VERIFICATION, PUBLIC_BING_VERIFICATION (meta tags; DNS verification is preferred, see DEPLOIEMENT-OVH.md)
@@ -9,13 +10,16 @@ cd "$(dirname "$0")/.."
 : "${OVH_SFTP_HOST:?set OVH_SFTP_HOST, e.g. ftp.cluster0XX.hosting.ovh.net}"
 DOSSIER="${OVH_DOSSIER:-www}"
 
-PUBLIC_LIVE=1 PUBLIC_HOST=ovh SITE_URL=https://drpaulfournier.fr npm run build
+# the server's key must already be known: a first connection is checked by hand, never accepted blindly
+ssh-keygen -F "$OVH_SFTP_HOST" >/dev/null || { echo "Unknown host key. Check its fingerprint in the OVH manager, then run once: ssh $OVH_SFTP_USER@$OVH_SFTP_HOST"; exit 1; }
+
+PUBLIC_LIVE=1 PUBLIC_HOST=ovh PUBLIC_DEMO= SITE_URL=https://drpaulfournier.fr BASE_PATH=/ npm run build
 test -f dist/.htaccess && test -f dist/index.html && test -f dist/404.html
 grep -q 'noindex' dist/index.html && { echo "dist is still a draft (noindex): stop"; exit 1; }
 
 command -v lftp >/dev/null || { echo "lftp is needed: sudo apt install lftp"; exit 1; }
 lftp -u "$OVH_SFTP_USER" "sftp://$OVH_SFTP_HOST" -e "
-  set sftp:auto-confirm yes; set net:max-retries 2;
-  mirror --reverse --delete --verbose --parallel=4 --exclude-glob _headers --exclude-glob .DS_Store dist/ $DOSSIER/;
+  set sftp:auto-confirm no; set net:max-retries 2;
+  mirror --reverse --delete --verbose --parallel=4 --exclude-glob _headers --exclude-glob .DS_Store --exclude-glob 'google*.html' --exclude-glob 'BingSiteAuth.xml' --exclude-glob '.well-known/acme-challenge/' --exclude-glob '.ovhconfig' dist/ $DOSSIER/;
   bye"
 echo "Deployed. Check: curl -sI https://drpaulfournier.fr | grep -i 'content-security\|strict-transport'"

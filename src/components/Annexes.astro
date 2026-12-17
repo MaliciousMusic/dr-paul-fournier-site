@@ -1,11 +1,11 @@
 ---
 // The next useful step: keeps pages short, and links the whole site together for readers and search engines.
-import { CATEGORIES, type Categorie } from '../data/categories';
+import { ACTIVE, CATEGORIES, type Categorie } from '../data/categories';
 import { href, UI, type Lang } from '../i18n';
 interface Lien { titre: string; phrase: string; chemin: string }
 interface Props { lang: Lang; depuis?: Categorie; extra?: Lien[] }
 const { lang, depuis, extra = [] } = Astro.props;
-const cats = depuis ? CATEGORIES[depuis].liees : [];
+const cats = depuis ? (CATEGORIES[depuis].liees as readonly Categorie[]).filter(ACTIVE) : [];
 const liens: Lien[] = [
   ...extra,
   ...cats.map((c) => ({ titre: CATEGORIES[c].nom[lang], phrase: CATEGORIES[c].phrase[lang], chemin: c as string })),

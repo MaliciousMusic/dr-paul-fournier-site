@@ -27,7 +27,8 @@ const C = {
   fr: { a: 'à', pourQui: 'Pour qui ?', etapes: 'Comment ça se passe', questions: 'Les questions qu’on nous pose', apercu: 'En un coup d’œil', duree: 'Combien de temps, en tout', echelle: 'Durées indicatives', valider: 'à rédiger avec Paul', q: 'trois à cinq questions', parent: 'Pratiques', par: 'Dr Paul Fournier, chirurgien-dentiste' },
   en: { a: 'in', pourQui: 'Who is it for?', etapes: 'How it works', questions: 'Frequently asked questions', apercu: 'At a glance', duree: 'How long, from start to finish', echelle: 'Typical durations', valider: 'to write with Paul', q: 'three to five questions', parent: 'Treatments', par: 'Dr Paul Fournier, dental surgeon' },
 }[lang];
-const titreSeo = `${p.seo[lang]} ${C.a} ${v} | Dr Fournier`;
+// Google shows about 60 characters: the longest form that fits, the place before the name
+const titreSeo = [`${p.seo[lang]} ${C.a} ${v} | Dr Fournier`, `${p.seo[lang]}, ${v} | Dr Fournier`, `${p.seo[lang]} ${C.a} ${v}`, `${p.seo[lang]}, ${v}`].find((t) => t.length <= 60) ?? p.seo[lang];
 const description = `${p.court[lang]} ${C.par} ${C.a} ${v}.`;
 const video = { titre: p.titre, src: '', poster: '' };
 const liees = p.liees.map((s) => PRATIQUES.find((x) => x.slug === s)!).map((x) => ({ titre: x.titre[lang], phrase: x.court[lang], chemin: `pratiques/${x.slug}` }));
@@ -48,7 +49,7 @@ if (faq.length) ld.push({ '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@ty
     <div class="large split">
       <div>
         <p class="bref"><strong>{t.bref} :</strong> {p.court[lang]}</p>
-        {ap && <div class="faits" role="list" aria-label={C.apercu}>
+        {ap && !k && <div class="faits" role="list" aria-label={C.apercu}>
           {ap.faits.map((f) => <div class="fait" role="listitem"><span class="fait-l">{f.l[lang]}</span><span class="fait-v">{f.v[lang]}</span></div>)}
         </div>}
       </div>
@@ -57,7 +58,13 @@ if (faq.length) ld.push({ '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@ty
   </section>
   {k && <section class="section section-serre">
     <div class="large duo">
-      <div class="boite"><h2>{C.pourQui}</h2><p>{k.pourQui[lang]}</p></div>
+      {/* left: who it is for, then the key facts; together they stand as tall as the duration chart */}
+      <div class="duo-col">
+        <div class="boite"><h2>{C.pourQui}</h2><p>{k.pourQui[lang]}</p></div>
+        {ap && <div class="faits" role="list" aria-label={C.apercu}>
+          {ap.faits.map((f) => <div class="fait" role="listitem"><span class="fait-l">{f.l[lang]}</span><span class="fait-v">{f.v[lang]}</span></div>)}
+        </div>}
+      </div>
       {du && <figure class="boite duree">
         <h2>{C.duree}</h2>
         <p class="duree-total">{du.total[lang]}</p>

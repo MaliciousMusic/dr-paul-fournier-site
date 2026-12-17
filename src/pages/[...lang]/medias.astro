@@ -4,10 +4,10 @@ import TetePage from '../../components/TetePage.astro';
 import Annexes from '../../components/Annexes.astro';
 import VideoSlot from '../../components/VideoSlot.astro';
 import { PRATICIEN } from '../../config';
-import { VIDEOS } from '../../data/medias';
+import { VIDEOS, VIDEOS_EN_LIGNE } from '../../data/medias';
 import { fil, idPersonne } from '../../seo';
 import { UI, localePaths, type Lang } from '../../i18n';
-export function getStaticPaths() { return localePaths(); }
+export function getStaticPaths() { return VIDEOS_EN_LIGNE.length ? localePaths() : []; } // no page until a film is online
 const lang = Astro.props.lang as Lang;
 const site = Astro.site!;
 const C = {

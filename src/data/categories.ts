@@ -1,10 +1,11 @@
 import type { Lang } from '../i18n';
+import { VIDEOS_EN_LIGNE } from './medias';
 
 // Every section of the site, and the sections each one leads to next.
 export const CATEGORIES = {
   parcours: {
     nom: { fr: 'Parcours', en: 'Background' },
-    phrase: { fr: 'Sa formation à Clermont-Ferrand, le CHU, l’université.', en: 'His training in Clermont-Ferrand, the university hospital, the university.' },
+    phrase: { fr: 'Diplômé à Clermont-Ferrand, chirurgie, implantologie, enseignement.', en: 'Graduated in Clermont-Ferrand, surgery, implantology, teaching.' },
     liees: ['articles', 'medias', 'confreres'],
   },
   pratiques: {
@@ -29,7 +30,7 @@ export const CATEGORIES = {
   },
   confreres: {
     nom: { fr: 'Praticiens', en: 'Colleagues' },
-    phrase: { fr: 'Adresser un patient, contact direct par e-mail.', en: 'Refer a patient, direct contact by e-mail.' },
+    phrase: { fr: 'Adresser un patient : les situations, comment nous joindre.', en: 'Refer a patient: the cases we take, how to reach us.' },
     liees: ['pratiques', 'evenements', 'parcours'],
   },
   contact: {
@@ -40,5 +41,7 @@ export const CATEGORIES = {
 } as const;
 
 export type Categorie = keyof typeof CATEGORIES;
-export const NAV: Categorie[] = ['parcours', 'pratiques', 'medias', 'articles', 'evenements', 'confreres', 'contact'];
+// A section that has nothing to show yet stays out of the menu, the tiles, the sitemap and llms.txt
+export const ACTIVE = (c: Categorie) => c !== 'medias' || VIDEOS_EN_LIGNE.length > 0;
+export const NAV: Categorie[] = (['parcours', 'pratiques', 'medias', 'articles', 'evenements', 'confreres', 'contact'] as Categorie[]).filter(ACTIVE);
 export const nomCat = (c: Categorie, lang: Lang) => CATEGORIES[c].nom[lang];
