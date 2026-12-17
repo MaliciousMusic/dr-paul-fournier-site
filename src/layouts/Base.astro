@@ -8,6 +8,8 @@ import police from '@fontsource-variable/oswald/files/oswald-latin-wght-normal.w
 import texte from '@fontsource-variable/jost/files/jost-latin-wght-normal.woff2?url';
 import Logo from '../components/Logo.astro';
 import Topo from '../components/Topo.astro';
+import topoJs from '../scripts/topo.js?raw';
+import mouvementJs from '../scripts/mouvement.js?raw';
 
 interface Props { lang: Lang; titre: string; description: string; chemin?: string; ld?: object[]; sansTraduction?: boolean; ouverture?: boolean; affiche?: string; affichePetite?: string; horsIndex?: boolean }
 const { lang, titre, description, chemin = '', ld = [], sansTraduction = false, ouverture = false, affiche = '', affichePetite = '', horsIndex = false } = Astro.props;
@@ -73,6 +75,7 @@ const MOTS = {
     <link rel="preload" href={texte} as="font" type="font/woff2" crossorigin />
     {affiche && <link rel="preload" href={affiche} imagesrcset={affichePetite ? `${affichePetite} 640w, ${affiche} 960w` : undefined} imagesizes="100vw" as="image" fetchpriority="high" />}
     <script type="application/ld+json" set:html={graphe} />
+    <link rel="expect" href="#fin-page" blocking="render" /> {/* first paint waits for the end-of-page scripts: the lines drawn, the content in place */}
     {ouverture && (
       <script is:inline>
         // The opening plays once per visit, never for those who asked for less motion.
@@ -192,7 +195,7 @@ const MOTS = {
         logo.classList.add('visse');
         const ici = new URL(marque.href).pathname === location.pathname;
         if (ici) scrollTo({ top: 0, behavior: 'smooth' });
-        else setTimeout(() => { location.href = marque.href; }, 560);
+        else setTimeout(() => { const w = window as unknown as { partir?: (u: string) => void }; w.partir ? w.partir(marque.href) : (location.href = marque.href); }, 360);
       });
     </script>
     <main id="contenu"><slot /></main>
@@ -261,5 +264,8 @@ const MOTS = {
         <p class="pied-geo">45°46′ N · 3°05′ E · {PRATICIEN.ville}</p>
       </div>
     </footer>
+      <script is:inline set:html={topoJs} />
+    <script is:inline set:html={mouvementJs} />
+    <div id="fin-page" hidden></div>
   </body>
 </html>

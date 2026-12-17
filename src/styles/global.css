@@ -569,3 +569,13 @@ html, body, * { scrollbar-width: none; }
 html::-webkit-scrollbar, body::-webkit-scrollbar, *::-webkit-scrollbar { display: none; width: 0; height: 0; }
 /* Home band, while there is no film: the moving contour lines, joined to the header's (same terrain, page coordinates) */
 .fond-topo { inset: 0; }
+
+/* Content in motion (src/scripts/mouvement.js): blocks rise into place as they come into view, and fade out before
+   the next page. Only the content moves: the page colour, the contour lines and the header stay still.
+   `translate` rather than `transform`, so hover effects keep working. */
+@keyframes monte { from { opacity: 0; translate: 0 18px; } to { opacity: 1; translate: 0 0; } }
+@keyframes part { from { opacity: 1; translate: 0 0; } to { opacity: 0; translate: 0 -8px; } }
+.rv { opacity: 0; }
+.rv.vu { animation: monte 680ms cubic-bezier(0.16, 1, 0.3, 1) var(--d, 0ms) both; }
+.sort { animation: part 200ms cubic-bezier(0.4, 0, 1, 1) both; }
+@media (prefers-reduced-motion: reduce) { .rv { opacity: 1; } .rv.vu, .sort { animation: none; } }
