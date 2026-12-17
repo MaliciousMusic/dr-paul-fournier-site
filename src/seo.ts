@@ -19,7 +19,7 @@ export function grapheBase(site: URL, lang: Lang) {
     '@id': `${racine(site)}#${l.id}`,
     name: `${PRATICIEN.nom}, ${l.nom[lang]}`,
     url: new URL(href(lang, 'contact'), site).href,
-    image: new URL(asset('og.png'), site).href,
+    image: new URL(asset(lang === 'en' ? 'og-en.png' : 'og.png'), site).href,
     parentOrganization: { '@id': idCabinet(site) },
     medicalSpecialty: 'Dentistry',
     hasMap: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${PRATICIEN.nom}, ${adresseComplete(l)}`)}`,
@@ -35,7 +35,7 @@ export function grapheBase(site: URL, lang: Lang) {
       alternateName: ['Dr Paul Fournier', 'Docteur Paul Fournier', 'Dr Fournier', 'Paul Fournier dentiste', 'Paul Fournier chirurgien-dentiste'],
       givenName: 'Paul',
       familyName: 'Fournier',
-      image: new URL(asset('og.png'), site).href,
+      image: new URL(asset(lang === 'en' ? 'og-en.png' : 'og.png'), site).href,
       hasOccupation: { '@type': 'Occupation', name: PRATICIEN.titre[lang], occupationalCategory: '2261', occupationLocation: [...new Set(LIEUX.map((l) => l.ville).filter(Boolean))].map((name) => ({ '@type': 'City', name })) },
       alumniOf: { '@type': 'CollegeOrUniversity', name: 'Faculté de chirurgie dentaire de Clermont-Ferrand' },
       workLocation: LIEUX.filter((l) => l.adresse).map((l) => ({ '@id': `${racine(site)}#${l.id}` })),
@@ -57,13 +57,12 @@ export function grapheBase(site: URL, lang: Lang) {
       description: lang === 'fr'
         ? `Cabinet dentaire du Dr Paul Fournier, chirurgien-dentiste à ${PRATICIEN.ville} et Brioude : implants dentaires, greffe et régénération osseuse, dents de sagesse, chirurgie parodontale, chirurgie sous anesthésie générale.`
         : `Dental practice of Dr Paul Fournier, dental surgeon in ${PRATICIEN.ville} and Brioude, France: dental implants, bone grafting, wisdom teeth, periodontal surgery, surgery under general anaesthesia.`,
-      image: new URL(asset('og.png'), site).href,
+      image: new URL(asset(lang === 'en' ? 'og-en.png' : 'og.png'), site).href,
       logo: new URL(asset('apple-touch-icon.png'), site).href,
       medicalSpecialty: 'Dentistry',
       // the main practice (Jaude) carries the organisation's address and phone
       address: { '@type': 'PostalAddress', streetAddress: LIEUX[0].adresse, postalCode: LIEUX[0].cp, addressLocality: LIEUX[0].ville, addressRegion: 'Auvergne-Rhône-Alpes', addressCountry: 'FR' },
       ...(LIEUX[0].telephone && { telephone: telIntl(LIEUX[0].telephone) }),
-      priceRange: '€€',
       currenciesAccepted: 'EUR',
       founder: { '@id': idPersonne(site) },
       employee: [{ '@id': idPersonne(site) }, ...EQUIPE.filter((m) => m.nom).map((m) => ({ '@type': 'Person', name: `${m.prenom} ${m.nom}`.trim(), ...(m.role[lang] && { jobTitle: m.role[lang] }) }))],

@@ -1,13 +1,12 @@
 ---
 import PageLegale, { type Partie } from '../../components/PageLegale.astro';
-import Todo from '../../components/Todo.astro';
 import { PRATICIEN } from '../../config';
 import { localePaths, type Lang } from '../../i18n';
 export function getStaticPaths() { return localePaths(); }
 const lang = Astro.props.lang as Lang;
 const C: { titre: string; desc: string; chapo: string; parties: Partie[] } = {
   fr: {
-    titre: 'Conditions d’utilisation', desc: 'Conditions d’utilisation du site du Dr Paul Fournier.',
+    titre: 'Conditions d’utilisation', desc: 'Conditions d’utilisation du site du Dr Paul Fournier : information générale, pas un avis médical, liens, droit d’auteur et droit applicable.',
     chapo: 'Ce que ce site est, ce qu’il n’est pas, et les règles qui s’y appliquent.',
     parties: [
       { titre: 'Objet du site', texte: `Ce site présente l’activité du ${PRATICIEN.nom}, ${PRATICIEN.titre.fr.toLowerCase()}, ses lieux d’exercice et les soins qu’il pratique. Il est en accès libre et gratuit. En le consultant, vous acceptez les présentes conditions.` },
@@ -21,7 +20,7 @@ const C: { titre: string; desc: string; chapo: string; parties: Partie[] } = {
     ],
   },
   en: {
-    titre: 'Terms of use', desc: 'Terms of use of Dr Paul Fournier’s website.',
+    titre: 'Terms of use', desc: 'Terms of use of Dr Paul Fournier’s website: general information, not medical advice, links, copyright and applicable law.',
     chapo: 'What this site is, what it is not, and the rules that apply to it.',
     parties: [
       { titre: 'Purpose of the site', texte: `This site presents the practice of ${PRATICIEN.nom}, ${PRATICIEN.titre.en.toLowerCase()}, where he works and the treatments he provides. Access is free. By using it, you accept these terms.` },
@@ -37,4 +36,3 @@ const C: { titre: string; desc: string; chapo: string; parties: Partie[] } = {
 }[lang];
 ---
 <PageLegale lang={lang} titre={C.titre} description={C.desc} chemin="conditions" chapo={C.chapo} parties={C.parties} />
-<Todo t="à faire relire" />

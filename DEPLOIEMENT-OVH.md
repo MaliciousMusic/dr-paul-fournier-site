@@ -17,6 +17,16 @@
 | CAA | aucun | **À ajouter** |
 | DNSSEC | non activé (pas de DS) | **À activer** |
 
+## 0. Avant la mise en ligne (bloquant)
+
+- [ ] Paul a relu et validé chaque page de pratique, l'article et le Parcours (le site affiche « Rédigé et relu par »).
+- [ ] Accord écrit d'Élodie Galtier et d'Alexandrine pour être nommées (sinon, prénoms seuls).
+- [ ] Adresses et téléphones confirmés par Paul (la clinique reprend pour l'instant la ligne de Jaude).
+- [ ] **Tarifs des principaux actes** dans `src/config.ts` (`tarifs`) : obligatoires sur le site (arrêté du 30 mai 2018).
+- [ ] E-mail du cabinet, assureur RCP et zone couverte, horaires (`src/config.ts`).
+- [ ] Logo définitif.
+- [ ] Après le premier déploiement OVH : couper la démo GitHub Pages (Settings > Pages > Unpublish, et supprimer `.github/workflows/demo.yml`), sinon une seconde copie du site reste publique.
+
 ## 1. Hébergement
 
 Le domaine pointe déjà sur un cluster d'hébergement web OVH (page « Site en construction », certificat actif).

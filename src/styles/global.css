@@ -492,7 +492,6 @@ p, li, dd { text-wrap: pretty; }
 }
 
 /* stock footage on the landing is labelled as such */
-.fond-legende { position: absolute; left: var(--bord); bottom: calc(var(--bande) / 2 + 10px); z-index: 1; margin: 0; padding: 4px 10px; border-radius: var(--r-s); background: color-mix(in srgb, var(--encre) 72%, transparent); color: var(--fond); font-size: var(--t-meta); letter-spacing: 0.08em; }
 /* a page without its own film: the left column takes the whole width, the key facts line up four across */
 .split:has(> :only-child) { grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 900px) { .split:has(> :only-child) .faits { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
@@ -504,7 +503,7 @@ p, li, dd { text-wrap: pretty; }
    Running text in normal case: capitals are kept for titles, navigation, buttons and small labels only. */
 body { text-transform: none; letter-spacing: 0.012em; }
 .nav a, .mobile-in a, .btn, .burger, .marque, .sur, .fil, .tete-page-haut, .fleche, .fait-l, .pied-titre, .pied-geo, .legal-etiquette, .legal-maj,
-.legal-lignes dt, .lieu dt, .horaires summary, .fond-legende, .reperes a, .membre h3, .tuile h2, .tuile h3, .frise-date, .duree-legende b, .pied-lieu strong, .pied-tel { text-transform: uppercase; letter-spacing: 0.07em; }
+.legal-lignes dt, .lieu dt, .horaires summary, .reperes a, .membre h3, .tuile h2, .tuile h3, .frise-date, .duree-legende b, .pied-lieu strong, .pied-tel { text-transform: uppercase; letter-spacing: 0.07em; }
 .bref strong { text-transform: uppercase; letter-spacing: 0.06em; }
 /* contrast: every faded text at least 4.5:1 on the page white and the card white */
 .legal-sommaire a::before { opacity: 0.75; }
@@ -564,8 +563,6 @@ body { text-transform: none; letter-spacing: 0.012em; }
 .tete-claire:not(.deroule) > .topo-fond { display: none; }
 /* over the dots, the menu button keeps a soft backing of the page colour */
 .tete-claire:not(.deroule) .burger { background: color-mix(in srgb, var(--fond) 82%, transparent); }
-/* the dot cloud's colour: a light warm grey (about a third of the ink), so the header, buttons and titles stand clear above it */
-:root { --nuage: #aeaba5; }
 
 /* No scrollbar anywhere, on any screen: the page and every inner box still scroll (wheel, touch, keyboard) */
 html, body, * { scrollbar-width: none; }

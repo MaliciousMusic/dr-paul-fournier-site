@@ -20,7 +20,7 @@ const vers = sansTraduction ? href(autre) : href(autre, chemin);
 const tel = PRATICIEN.telephone;
 const appel = tel ? `tel:${telIntl(tel)}` : href(lang, 'contact');
 const graphe = JSON.stringify({ '@context': 'https://schema.org', '@graph': [...grapheBase(site, lang), ...ld] });
-const image = new URL(asset('og.png'), site).href;
+const image = new URL(asset(lang === 'en' ? 'og-en.png' : 'og.png'), site).href; // the sharing card in the page's language
 const imageAlt = `${PRATICIEN.nom}, ${PRATICIEN.titre[lang].toLowerCase()}`;
 // Read by Bing and smaller engines; Google ignores it but it costs nothing. The words people type, without stuffing.
 const MOTS = {

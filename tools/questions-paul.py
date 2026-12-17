@@ -214,7 +214,7 @@ titre('1. Votre identité professionnelle', 'Ces informations apparaissent en ba
 colonnes([('Numéro RPPS', '(11 chiffres)'), ('Numéro d\'Ordre', 'si vous en avez un')])
 ligne('Titre exact, tel qu\'il est inscrit à l\'Ordre', aide='ex. Chirurgien-dentiste')
 oui_non('Détenez-vous la qualification en chirurgie orale reconnue par l\'Ordre ?',
-        'Si oui, nous pouvons écrire "chirurgien oral". Si non, le site dit : "Oriente sa pratique aux actes d\'odontologie chirurgicale".')
+        'Si oui, nous pouvons écrire "chirurgien oral". Si non, le site dit : "Pratique orientée vers l\'odontologie chirurgicale".')
 ligne('Forme juridique et numéro d\'immatriculation', aide='ex. SELARL, société civile, libéral, SIRET')
 colonnes([('Numéro de TVA', 'si vous y êtes soumis'), ('Département de votre conseil de l\'Ordre', None)])
 ligne('Adresse du siège de votre activité')

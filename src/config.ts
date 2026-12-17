@@ -11,7 +11,7 @@ export const PRATICIEN = {
   titre: { fr: 'Chirurgien-dentiste', en: 'Dental surgeon' },
   // Wording required by the Order for a practitioner without the oral surgery qualification. To replace if Paul holds it.
   orientation: {
-    fr: 'Oriente sa pratique aux actes d’odontologie chirurgicale',
+    fr: 'Pratique orientée vers l’odontologie chirurgicale',
     en: 'Practice focused on surgical dentistry',
   },
   ville: 'Clermont-Ferrand',
@@ -25,6 +25,9 @@ export const PRATICIEN = {
   diplome: { fr: 'Diplôme d’État de docteur en chirurgie dentaire, Université Clermont-Ferrand 1, 2012', en: 'State doctorate in dental surgery, Université Clermont-Ferrand 1, 2012' },
   convention: { fr: 'Conventionné secteur 1 : soins courants au tarif de l’Assurance maladie ; prothèses et implants sur devis écrit, dans le respect des plafonds réglementaires', en: 'Contracted with French national health insurance, sector 1: routine care at national rates; prostheses and implants on a written quote, within regulatory caps' },
   assurance: '', // professional liability insurer and the area it covers: to ask Paul
+  // Fees of the main procedures (or ranges). REQUIRED ON THE SITE by the arrêté of 30 May 2018 (DGCCRF): to ask Paul before going live.
+  // e.g. { acte: { fr: 'Pose d’un implant', en: 'Implant placement' }, prix: { fr: 'de 900 à 1 200 €', en: '€900 to €1,200' } }
+  tarifs: [] as { acte: { fr: string; en: string }; prix: { fr: string; en: string } }[],
   secteur: { fr: 'Conventionné secteur 1', en: 'Contracted with French national health insurance (sector 1)' },
 };
 

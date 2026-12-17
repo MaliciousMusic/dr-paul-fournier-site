@@ -44,7 +44,7 @@ export const GET: APIRoute = async ({ site }) => {
     l.push('');
   }
   const ev = EVENEMENTS.filter((e) => !e.aConfirmer);
-  if (ev.length) l.push('## Enseignement et formations', ...ev.map((e) => `- ${e.date} : ${e.titre}, ${e.organisateur}, ${e.lieu}`), '');
+  if (ev.length) l.push('## Enseignement et formations', ...ev.map((e) => `- ${e.date} : ${e.titre.fr}, ${e.organisateur}, ${e.lieu}`), '');
   l.push('## Avertissement', 'Information générale, pas un avis médical. Chaque situation est différente : seule une consultation permet de savoir ce qui convient, et aucun résultat ne peut être garanti. En cas d’urgence : 15 ou 112.', '');
   return new Response(l.join('\n'), { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
 };

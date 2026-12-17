@@ -15,7 +15,7 @@ const C = {
 }[lang];
 const fmt = new Intl.DateTimeFormat(lang === 'fr' ? 'fr-FR' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 const passes = EVENEMENTS.filter((e) => DRAFT || !e.aConfirmer);
-const ld = [...passes.map((e) => ({ '@type': 'EducationEvent', name: e.titre, startDate: e.date, endDate: new Date(Date.parse(e.date) + ((e.jours ?? 1) - 1) * 864e5).toISOString().slice(0, 10), description: e.role[lang], eventStatus: 'https://schema.org/EventScheduled', eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode', location: { '@type': 'Place', name: e.lieu, address: { '@type': 'PostalAddress', addressLocality: e.lieu, addressCountry: 'FR' } }, organizer: { '@type': 'Organization', name: e.organisateur }, performer: { '@id': `${new URL('/', Astro.site).href}#paul-fournier` } })), fil(Astro.site!, lang, [{ nom: UI[lang].accueil, chemin: '' }, { nom: C.titre, chemin: 'evenements' }])];
+const ld = [...passes.map((e) => ({ '@type': 'EducationEvent', name: e.titre[lang], startDate: e.date, endDate: new Date(Date.parse(e.date) + ((e.jours ?? 1) - 1) * 864e5).toISOString().slice(0, 10), description: e.role[lang], eventStatus: 'https://schema.org/EventScheduled', eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode', location: { '@type': 'Place', name: e.lieu, address: { '@type': 'PostalAddress', addressLocality: e.lieu, addressCountry: 'FR' } }, organizer: { '@type': 'Organization', name: e.organisateur }, performer: { '@id': `${new URL('/', Astro.site).href}#paul-fournier` } })), fil(Astro.site!, lang, [{ nom: UI[lang].accueil, chemin: '' }, { nom: C.titre, chemin: 'evenements' }])];
 ---
 <Base lang={lang} titre={C.seo} description={C.desc} chemin="evenements" ld={ld}>
   <TetePage lang={lang} titre={C.titre} chapo={C.chapo} />
@@ -27,7 +27,7 @@ const ld = [...passes.map((e) => ({ '@type': 'EducationEvent', name: e.titre, st
         {passes.map((e) => (
           <article class="evenement">
             <time datetime={e.date}>{fmt.format(new Date(e.date))}</time>
-            <div><strong>{e.titre}</strong><br />{e.organisateur}, {e.lieu}<br /><span class="note">{e.role[lang]}</span></div>
+            <div><strong>{e.titre[lang]}</strong><br />{e.organisateur}, {e.lieu}<br /><span class="note">{e.role[lang]}</span></div>
           </article>
         ))}
       </div>

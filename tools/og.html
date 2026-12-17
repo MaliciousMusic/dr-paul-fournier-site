@@ -1,10 +1,23 @@
 <!doctype html><meta charset="utf-8">
+<!-- Sharing images, 1200x630. Capture with headless Chrome:
+     google-chrome --headless=new --window-size=1200,630 --hide-scrollbars --screenshot=public/og.png "file://$PWD/tools/og.html"
+     google-chrome --headless=new --window-size=1200,630 --hide-scrollbars --screenshot=public/og-en.png "file://$PWD/tools/og.html#en" -->
 <style>
-  /* Sharing image, captured once to public/og.png at 1200x630. */
   @font-face { font-family: Oswald; font-weight: 200 700; src: url('../node_modules/@fontsource-variable/oswald/files/oswald-latin-wght-normal.woff2'); }
+  @font-face { font-family: Jost; font-weight: 100 900; src: url('../node_modules/@fontsource-variable/jost/files/jost-latin-wght-normal.woff2'); }
   html { overflow: hidden; }
-  body { margin: 0; width: 1200px; height: 630px; background: #fff url('../public/topo.svg') 0 0 / 1200px 675px; color: #000; display: flex; flex-direction: column; justify-content: flex-end; padding: 40px; box-sizing: border-box; font-family: 'Century Gothic', 'Segoe UI', sans-serif; }
-  h1 { font: 400 100px/1 Oswald, sans-serif; letter-spacing: 0.08em; margin: 0 0 18px; transform-origin: 0 100%; transform: scale(1.18, 3); text-transform: uppercase; white-space: nowrap; }
-  p { font-size: 28px; margin: 0; letter-spacing: 0.1em; text-transform: uppercase; }
+  body { margin: 0; width: 1200px; height: 630px; background: #f7f4ee url('../public/topo.svg') 0 0 / 1200px 675px; color: #1b1916; font-family: Jost, sans-serif; display: grid; place-items: center; }
+  .carte { box-sizing: border-box; width: 1056px; height: 486px; background: #fcfbf8; border: 1px solid #b9b5ad; border-radius: 22px; padding: 56px 64px; display: flex; flex-direction: column; }
+  .sur { font-size: 22px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: #4a4640; margin: 0 0 14px; }
+  h1 { font: 400 82px/1.05 Oswald, sans-serif; text-transform: uppercase; margin: 0; }
+  ul { display: flex; gap: 14px; list-style: none; padding: 0; margin: auto 0 0; }
+  li { font-size: 22px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; border: 1px solid #1b1916; border-radius: 999px; padding: 9px 20px; }
 </style>
-<h1>Dr Paul Fournier</h1><p>Chirurgien-dentiste, Clermont-Ferrand et Brioude</p>
+<div class="carte"><p class="sur" id="sur"></p><h1 id="h1"></h1><ul id="lieux"></ul></div>
+<script>
+  const T = {
+    fr: { sur: 'Dr Paul Fournier · Chirurgien-dentiste', h1: 'Implants, greffes<br>et chirurgie dentaire', lieux: ['Clermont-Ferrand', 'Brioude', 'Sur rendez-vous'] },
+    en: { sur: 'Dr Paul Fournier · Dental surgeon', h1: 'Implants, grafts<br>and dental surgery', lieux: ['Clermont-Ferrand', 'Brioude', 'By appointment'] },
+  }[location.hash === '#en' ? 'en' : 'fr'];
+  sur.textContent = T.sur; h1.innerHTML = T.h1; lieux.innerHTML = T.lieux.map((l) => `<li>${l}</li>`).join('');
+</script>

@@ -2,7 +2,6 @@
 import Base from '../../layouts/Base.astro';
 import TetePage from '../../components/TetePage.astro';
 import Annexes from '../../components/Annexes.astro';
-import Todo from '../../components/Todo.astro';
 import { LIEUX, PRATICIEN, SHOW_PEER_WORDS, telIntl } from '../../config';
 import { fil } from '../../seo';
 import { UI, localePaths, type Lang } from '../../i18n';
@@ -15,7 +14,7 @@ const C = {
     chapo: 'Un cas précis à nous confier ? Contactez le cabinet : le Dr Fournier vous rappelle.', sur: 'Pour les praticiens',
     casT: 'Les situations où nous pouvons vous aider',
     cas: ['Manque d’os avant la pose d’un implant', 'Reconstruction complète d’une ou deux arcades', 'Dents de sagesse difficiles', 'Chirurgie plastique parodontale', 'Patients très anxieux, chirurgie sous anesthésie générale à la clinique'],
-    casNote: 'liste et critères à préciser avec Paul',
+    casNote: 'Liste non limitative : en cas de doute sur une indication, appelez le cabinet.',
     commentT: 'Comment ça se passe',
     comment: ['Vous contactez le Dr Fournier en décrivant le cas', 'Il vous répond et organise la prise en charge', 'Votre patient vous revient, avec un compte rendu'],
     secret: 'Pas de nom ni de document identifiant le patient dans un e-mail classique. Pour transmettre un dossier, passez par une messagerie sécurisée de santé.',
@@ -26,7 +25,7 @@ const C = {
     chapo: 'Have a specific case to refer? Contact the practice: Dr Fournier will call you back.', sur: 'For practitioners',
     casT: 'Where we can help',
     cas: ['Insufficient bone before implant placement', 'Full reconstruction of one or both arches', 'Difficult wisdom teeth', 'Periodontal plastic surgery', 'Very anxious patients, surgery under general anaesthesia at the clinic'],
-    casNote: 'list and criteria to be specified with Paul',
+    casNote: 'Not an exhaustive list: if unsure about an indication, call the practice.',
     commentT: 'How it works',
     comment: ['You contact Dr Fournier describing the case', 'He answers and arranges the treatment', 'Your patient returns to you, with a report'],
     secret: 'No patient name or identifying document in a regular e-mail. To send a file, use a secure health messaging service.',
@@ -47,7 +46,7 @@ const ld = [fil(Astro.site!, lang, [{ nom: t.accueil, chemin: '' }, { nom: t.adr
       <div>
         <h2>{C.casT}</h2>
         <ul class="etapes">{C.cas.map((c) => <li>{c}</li>)}</ul>
-        <Todo t={C.casNote} />
+        <p class="note">{C.casNote}</p>
       </div>
       <div>
         <h2>{C.commentT}</h2>

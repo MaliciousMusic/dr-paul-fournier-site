@@ -13,7 +13,7 @@ export const CONTENU: Record<string, Contenu> = {
     etapes: [
       { fr: 'Consultation : examen, questions sur votre santé, radiographie 3D (cone beam) pour mesurer l’os.', en: 'Consultation: examination, questions about your health, 3D X-ray (cone beam) to measure the bone.' },
       { fr: 'Plan de traitement et devis écrit, remis avant toute décision.', en: 'Treatment plan and written quote, given to you before any decision.' },
-      { fr: 'Pose de l’implant sous anesthésie locale, en général moins d’une heure par implant.', en: 'Placing the implant under local anaesthesia, usually under an hour per implant.' },
+      { fr: 'Pose de l’implant sous anesthésie locale, en général environ une heure par implant.', en: 'Placing the implant under local anaesthesia, usually about an hour per implant.' },
       { fr: 'Cicatrisation : l’os se soude à l’implant en deux à six mois selon les cas. Une dent provisoire peut être portée.', en: 'Healing: the bone bonds to the implant in two to six months depending on the case. A temporary tooth can be worn.' },
       { fr: 'Pose de la dent définitive, puis contrôles réguliers.', en: 'Fitting the final tooth, then regular check-ups.' },
     ],
@@ -77,8 +77,8 @@ export const CONTENU: Record<string, Contenu> = {
     faq: [
       { q: { fr: 'Faut-il toujours enlever les dents de sagesse ?', en: 'Must wisdom teeth always come out?' }, r: { fr: 'Non. On les retire quand elles posent un problème ou risquent d’en poser. Une dent bien placée et saine peut rester.', en: 'No. They are removed when they cause, or may cause, a problem. A well-placed healthy tooth can stay.' } },
       { q: { fr: 'Combien de temps dure le gonflement ?', en: 'How long does the swelling last?' }, r: { fr: 'Il est maximal vers le deuxième ou troisième jour et diminue en une semaine environ. La glace et les médicaments prescrits le limitent.', en: 'It peaks around the second or third day and goes down in about a week. Ice and the prescribed medicines limit it.' } },
-      { q: { fr: 'Faut-il les retirer à titre préventif ?', en: 'Should they be removed just in case?' }, r: { fr: 'Non : la Haute Autorité de santé déconseille de retirer une dent de sagesse saine et sans gêne. Quand le retrait est justifié, il est souvent plus simple chez l’adulte jeune, car la cicatrisation est plus rapide.', en: 'No: the French National Authority for Health advises against removing a healthy wisdom tooth that causes no trouble. When removal is justified, it is often simpler in young adults, as healing is quicker.' } },
-      { q: { fr: 'Est-ce remboursé ?', en: 'Is it reimbursed?' }, r: { fr: 'Oui, l’extraction est prise en charge par l’Assurance maladie, et l’hospitalisation à la clinique également.', en: 'Yes, the extraction is covered by French national health insurance, and so is the stay at the clinic.' } },
+      { q: { fr: 'Faut-il les retirer à titre préventif ?', en: 'Should they be removed just in case?' }, r: { fr: 'Pas systématiquement : la Haute Autorité de santé déconseille de retirer une dent de sagesse saine et sans gêne, sauf risque prévisible évalué à l’examen. Quand le retrait est justifié, il est souvent plus simple chez l’adulte jeune, car la cicatrisation est plus rapide.', en: 'No: the French National Authority for Health advises against removing a healthy wisdom tooth that causes no trouble. When removal is justified, it is often simpler in young adults, as healing is quicker.' } },
+      { q: { fr: 'Est-ce remboursé ?', en: 'Is it reimbursed?' }, r: { fr: 'L’extraction et le séjour à la clinique sont pris en charge par l’Assurance maladie, hors éventuels dépassements d’honoraires (anesthésiste, clinique) et frais de confort. Un devis vous est remis avant l’intervention.', en: 'The extraction and the clinic stay are covered by French national health insurance, apart from any extra fees (anaesthetist, clinic) and comfort charges. You receive a written estimate before the procedure.' } },
     ],
   },
   'chirurgie-plastique-parodontale': {
@@ -105,13 +105,13 @@ export const CONTENU: Record<string, Contenu> = {
     },
     etapes: [
       { fr: 'Analyse du sourire : photos, mesures, recherche de la cause (lèvre, gencive, os, dents).', en: 'Smile analysis: photos, measurements, finding the cause (lip, gum, bone, teeth).' },
-      { fr: 'Intervention sous anesthésie locale à l’intérieur de la lèvre, sans cicatrice visible, en moins d’une heure.', en: 'Procedure under local anaesthesia inside the lip, with no visible scar, in under an hour.' },
+      { fr: 'Intervention sous anesthésie locale à l’intérieur de la lèvre, où se trouve donc la cicatrice, en moins d’une heure.', en: 'Procedure under local anaesthesia inside the lip, where the scar therefore lies, in under an hour.' },
       { fr: 'Quelques jours de gêne en souriant et en parlant, points retirés vers dix jours.', en: 'A few days of tightness when smiling and talking, stitches removed after about ten days.' },
     ],
     faq: [
       { q: { fr: 'Le résultat est-il définitif ?', en: 'Is the result permanent?' }, r: { fr: 'Il est stable chez beaucoup de patients, mais une récidive partielle est possible. Cela est discuté avant la décision.', en: 'It is stable for many patients, but a partial relapse is possible. This is discussed before deciding.' } },
       { q: { fr: 'Est-ce remboursé ?', en: 'Is it reimbursed?' }, r: { fr: 'Non, l’intervention a un but esthétique et n’est pas prise en charge par l’Assurance maladie. Un devis vous est remis.', en: 'No, the procedure is cosmetic and is not covered by French national health insurance. You receive a quote.' } },
-      { q: { fr: 'Y a-t-il d’autres solutions ?', en: 'Are there other options?' }, r: { fr: 'Selon la cause : une chirurgie de la gencive, de l’orthodontie, ou des injections de toxine dont l’effet est temporaire.', en: 'Depending on the cause: gum surgery, orthodontics, or toxin injections, whose effect is temporary.' } },
+      { q: { fr: 'Y a-t-il d’autres solutions ?', en: 'Are there other options?' }, r: { fr: 'Selon la cause : une chirurgie de la gencive, de l’orthodontie, ou des injections de toxine, dont l’effet est temporaire et qui relèvent d’un autre praticien (médecin).', en: 'Depending on the cause: gum surgery, orthodontics, or toxin injections, whose effect is temporary and which are given by another practitioner (a physician).' } },
     ],
   },
   'anesthesie-generale': {
@@ -220,7 +220,7 @@ export const APERCU: Record<string, { faits: Fait[]; duree?: { unite: T; total: 
     faits: [
       { l: { fr: 'Anesthésie', en: 'Anaesthesia' }, v: { fr: 'Locale', en: 'Local' } },
       { l: { fr: 'Intervention', en: 'Procedure' }, v: { fr: 'Moins d’1 h', en: 'Under 1 h' } },
-      { l: { fr: 'Cicatrice', en: 'Scar' }, v: { fr: 'Invisible, dans la lèvre', en: 'Hidden, inside the lip' } },
+      { l: { fr: 'Cicatrice', en: 'Scar' }, v: { fr: 'À l’intérieur de la lèvre', en: 'Inside the lip' } },
       { l: { fr: 'Prise en charge', en: 'Cover' }, v: { fr: 'Non remboursée', en: 'Not reimbursed' } },
     ],
     duree: { unite: { fr: 'jours', en: 'days' }, total: { fr: 'environ 10 jours', en: 'about 10 days' }, phases: [

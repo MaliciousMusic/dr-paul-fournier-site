@@ -1,7 +1,6 @@
 // src empty = slot waiting for an edited video. Rule: no recognisable patient, face blurred, no patient name or identifying x-ray.
 // The first one plays on the landing. date = publication date, required for Google to show the video.
-// Until Paul's own film exists, the landing plays an 18 s extract of a free stock video (Pexels licence: commercial use allowed),
-// redrawn as a 3D cloud of ink dots (depth estimated per frame), captioned as illustration images. The legal notice credits it.
+// Until Paul's own film exists, the landing shows the moving contour lines instead (no stock footage, nothing to credit).
 
 export const VIDEOS = [
   { id: 'presentation', titre: { fr: 'Le Dr Fournier présente sa pratique', en: 'Dr Fournier introduces his practice' }, src: '', poster: '', date: '' },

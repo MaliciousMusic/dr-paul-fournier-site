@@ -22,4 +22,5 @@ lftp -u "$OVH_SFTP_USER" "sftp://$OVH_SFTP_HOST" -e "
   set sftp:auto-confirm no; set net:max-retries 2;
   mirror --reverse --delete --verbose --parallel=4 --exclude-glob _headers --exclude-glob .DS_Store --exclude-glob 'google*.html' --exclude-glob 'BingSiteAuth.xml' --exclude-glob '.well-known/acme-challenge/' --exclude-glob '.ovhconfig' dist/ $DOSSIER/;
   bye"
+echo "Reminder: unpublish the GitHub Pages demo once the OVH site is live (DEPLOIEMENT-OVH.md, step 0)."
 echo "Deployed. Check: curl -sI https://drpaulfournier.fr | grep -i 'content-security\|strict-transport'"

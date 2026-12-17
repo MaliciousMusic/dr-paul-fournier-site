@@ -21,7 +21,7 @@ En 2019, la Haute Autorité de santé (HAS) a publié des recommandations sur le
 - **On retire une dent qui pose un problème** : douleur, infection de la gencive autour de la dent, carie qu'on ne peut pas soigner durablement, carie ou lésion de la dent voisine, kyste.
 - **On peut retirer une dent pour éviter un problème prévisible**, par exemple quand ses racines vont se former tout près du nerf de la mâchoire inférieure, ou pour les besoins d'un traitement d'orthodontie.
 - **On ne retire pas une dent de sagesse pour éviter que les dents de devant se chevauchent** : cela n'a pas été démontré.
-- **Une dent laissée en place est surveillée** : un contrôle et une radio panoramique tous les deux ans environ, jusqu'à ce que ses racines soient formées, vers 25 à 30 ans.
+- **Une dent laissée en place est surveillée** : un contrôle clinique et radiographique régulier, au rythme fixé par votre praticien, au moins tant que ses racines se forment.
 
 ## Quand en parler ?
 

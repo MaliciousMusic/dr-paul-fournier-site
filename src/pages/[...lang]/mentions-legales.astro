@@ -8,7 +8,7 @@ const cab = LIEUX[0];
 const heb = HEBERGEURS[HEBERGEUR];
 const C: { titre: string; desc: string; chapo: string; parties: Partie[] } = {
   fr: {
-    titre: 'Mentions légales', desc: 'Mentions légales du site du Dr Paul Fournier.',
+    titre: 'Mentions légales', desc: 'Mentions légales du site du Dr Paul Fournier, chirurgien-dentiste : éditeur, inscription à l’Ordre, RPPS, honoraires, assurance, hébergeur.',
     chapo: 'Qui édite ce site, à quel titre le praticien exerce, et qui l’héberge.',
     parties: [
       { titre: 'Éditeur du site', lignes: [
@@ -22,7 +22,8 @@ const C: { titre: string; desc: string; chapo: string; parties: Partie[] } = {
       ] },
       { titre: 'Honoraires et assurance', lignes: [
         ['Conventionnement', PRATICIEN.convention.fr],
-        ['Honoraires', 'Affichés dans la salle d’attente de chaque cabinet. Avant tout traitement prothétique ou implantaire, un devis écrit et détaillé vous est remis.'],
+        ['Honoraires', 'Affichés dans la salle d’attente de chaque cabinet, avec les éventuels dépassements. Dès 70 € d’honoraires, et avant tout traitement prothétique ou implantaire, un devis écrit et détaillé vous est remis avant les soins.'],
+        ...PRATICIEN.tarifs.map((x) => [x.acte.fr, x.prix.fr]),
         ['Responsabilité civile professionnelle', PRATICIEN.assurance || 'Assureur et couverture géographique communiqués sur simple demande au cabinet'],
         ['Réclamation', 'En cas de différend, vous pouvez saisir le conseil départemental de l’Ordre, qui organise une conciliation.'],
       ] },
@@ -31,7 +32,7 @@ const C: { titre: string; desc: string; chapo: string; parties: Partie[] } = {
     ],
   },
   en: {
-    titre: 'Legal notice', desc: 'Legal notice of Dr Paul Fournier’s website.',
+    titre: 'Legal notice', desc: 'Legal notice of Dr Paul Fournier’s website, dental surgeon: publisher, Order registration, RPPS, fees, insurance, hosting provider.',
     chapo: 'Who publishes this site, under which title the practitioner works, and who hosts it.',
     parties: [
       { titre: 'Publisher', lignes: [
@@ -45,7 +46,8 @@ const C: { titre: string; desc: string; chapo: string; parties: Partie[] } = {
       ] },
       { titre: 'Fees and insurance', lignes: [
         ['Health insurance', PRATICIEN.convention.en],
-        ['Fees', 'Displayed in the waiting room of each practice. Before any prosthetic or implant treatment, you receive a detailed written estimate.'],
+        ['Fees', 'Displayed in the waiting room of each practice, with any extra fees. From €70 of fees, and before any prosthetic or implant treatment, you receive a detailed written estimate before treatment.'],
+        ...PRATICIEN.tarifs.map((x) => [x.acte.en, x.prix.en]),
         ['Professional liability', PRATICIEN.assurance || 'Insurer and geographical cover given on request at the practice'],
         ['Complaints', 'In case of disagreement, you can refer the matter to the departmental council of the Order, which arranges a conciliation.'],
       ] },

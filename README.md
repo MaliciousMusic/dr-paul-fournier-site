@@ -6,7 +6,8 @@ Le contenu n'est pas validé et le site est fermé aux moteurs de recherche. Les
 ## Technique
 
 - [Astro](https://astro.build), site statique en français et en anglais
-- Hébergement prévu : Cloudflare Pages, avec une petite base D1 pour la liste de diffusion
+- Hébergement : OVH (mutualisé), mise en ligne par `tools/deploy-ovh.sh` (SFTP, mot de passe saisi à la main)
+- Variante possible : Cloudflare Pages (`PUBLIC_HOST=cloudflare`), avec une petite base D1 pour une liste de diffusion
 - Démo publique : GitHub Pages, sans base de données ni formulaire actif
 
 ```bash
@@ -14,7 +15,7 @@ npm ci
 npm run dev
 ```
 
-`npm run build` construit le site, puis `tools/csp.mjs` calcule la politique de sécurité des scripts.
+`npm run build` construit le site, puis `tools/csp.mjs` calcule la politique de sécurité des scripts et `tools/htaccess.mjs` écrit le `.htaccess` d'OVH.
 
 ## Sécurité
 
@@ -25,5 +26,3 @@ npm run dev
 ## Droits
 
 Tous droits réservés. Code, textes et images ne sont pas réutilisables sans autorisation.
-
-Seule exception : `public/video/accueil.mp4`, vidéo de démonstration de Pavel Danilyuk ([Pexels](https://www.pexels.com/video/dentists-working-on-a-patient-6192970/)), utilisée sous la licence Pexels et passée en noir et blanc. Les personnes filmées ne sont pas liées au Dr Fournier. Elle sera remplacée par le film du cabinet.
