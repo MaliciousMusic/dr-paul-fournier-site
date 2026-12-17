@@ -567,8 +567,11 @@ body { text-transform: none; letter-spacing: 0.012em; }
 .fond-nuage { inset: 0; }
 .tete-claire:not(.deroule) { background: transparent; }
 .tete-claire:not(.deroule) > .topo-fond { display: none; }
-/* over the dots, the name and the menu keep a soft backing of the page colour, so they stay readable */
-.tete-claire:not(.deroule) .marque-nom { padding: 2px 8px; margin-left: -8px; border-radius: var(--r-s); background: color-mix(in srgb, var(--fond) 82%, transparent); }
+/* over the dots, the menu button keeps a soft backing of the page colour */
 .tete-claire:not(.deroule) .burger { background: color-mix(in srgb, var(--fond) 82%, transparent); }
 /* the dot cloud's colour: a light warm grey (about a third of the ink), so the header, buttons and titles stand clear above it */
 :root { --nuage: #aeaba5; }
+
+/* No scrollbar anywhere, on any screen: the page and every inner box still scroll (wheel, touch, keyboard) */
+html, body, * { scrollbar-width: none; }
+html::-webkit-scrollbar, body::-webkit-scrollbar, *::-webkit-scrollbar { display: none; width: 0; height: 0; }
