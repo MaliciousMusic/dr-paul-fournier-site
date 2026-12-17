@@ -1,6 +1,7 @@
 ---
 // The landing: the two calls to action and the video at first sight, the practices half in view at the foot of the screen, then the team, the colleagues and the contact.
 import Base from '../../layouts/Base.astro';
+import NuageFond from '../../components/NuageFond.astro';
 import VideoFond from '../../components/VideoFond.astro';
 import OuvertureImplant from '../../components/OuvertureImplant.astro';
 import Defile from '../../components/Defile.astro';
@@ -38,7 +39,9 @@ const ld = [{ '@type': 'WebPage', '@id': new URL(href(lang), Astro.site).href, n
   <OuvertureImplant lang={lang} />
   <section class="accueil">
     <h1 class="accueil-nom">{C.h1}</h1>
-    <VideoFond video={film} lang={lang} legende={film === VIDEO_DEMO ? (lang === 'fr' ? 'Images d’illustration' : 'Illustration footage') : undefined} />
+    {film === VIDEO_DEMO
+      ? <NuageFond donnees={VIDEO_DEMO.donnees} poster={VIDEO_DEMO.poster} posterPetit={VIDEO_DEMO.posterPetit} titre={VIDEO_DEMO.titre[lang]} lang={lang} legende={lang === 'fr' ? 'Images d’illustration' : 'Illustration footage'} />
+      : <VideoFond video={film} lang={lang} />}
   </section>
   <Defile lang={lang} />
   <Equipe lang={lang} />

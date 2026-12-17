@@ -1,0 +1,132 @@
+---
+// The landing background as a cloud of ink dots of varying size, drawn by the graphics card from a small data video:
+// its left half is the picture's tone, its right half the depth of each point (estimated per frame, see tools/nuage).
+// Each dot sits at its depth in 3D; the camera drifts slowly around the scene. Darker and nearer = bigger dot.
+// A still drawn with the same maths shows first, and stays alone for visitors who asked for less motion or without WebGL2.
+import { asset, type Lang } from '../i18n';
+interface Props { donnees: string; poster: string; posterPetit: string; titre: string; legende?: string; lang: Lang }
+const { donnees, poster, posterPetit, titre, legende } = Astro.props;
+---
+<div class="fond-video fond-nuage" role="img" aria-label={titre}>
+  <img class="fond-affiche" id="nuage-affiche" src={asset(poster)} srcset={`${asset(posterPetit)} 640w, ${asset(poster)} 960w`} sizes="100vw" alt="" width="960" height="540" fetchpriority="high" decoding="async" />
+  <canvas class="nuage" id="nuage" data-src={asset(donnees)} aria-hidden="true"></canvas>
+  {legende && <p class="fond-legende">{legende}</p>}
+</div>
+<script>
+  const toile = document.getElementById('nuage') as HTMLCanvasElement | null;
+  const calme = matchMedia('(prefers-reduced-motion: reduce)');
+
+  // Same constants as tools/nuage/affiche.py, so the still and the first frame match
+  const VS = `#version 300 es
+  precision highp float;
+  in vec2 a_uv;
+  uniform sampler2D u_tex;
+  uniform vec2 u_res;      // canvas size, device px
+  uniform float u_S;       // scale: px per unit at the focal plane
+  uniform float u_esp;     // spacing between dots, px
+  uniform float u_yaw, u_pitch;
+  out float v_taille;
+  void main() {
+    float t = texture(u_tex, vec2(a_uv.x * 0.5, a_uv.y)).r;
+    float d = texture(u_tex, vec2(0.5 + a_uv.x * 0.5, a_uv.y)).r;
+    if (d < 0.2) { gl_Position = vec4(2.0, 2.0, 0.0, 1.0); gl_PointSize = 0.0; v_taille = 0.0; return; }
+    const float A = 16.0 / 9.0, F = 1.5, PZ = 3.3;
+    float Z = 2.2 + (1.0 - d) * 2.4;
+    float X = (a_uv.x - 0.5) * A * Z / F, Y = (a_uv.y - 0.5) * Z / F;
+    float Zc = Z - PZ;
+    float X2 = X * cos(u_yaw) + Zc * sin(u_yaw), Z2 = -X * sin(u_yaw) + Zc * cos(u_yaw);
+    float Y2 = Y * cos(u_pitch) - Z2 * sin(u_pitch), Z3 = Y * sin(u_pitch) + Z2 * cos(u_pitch) + PZ;
+    vec2 p = u_res * 0.5 + vec2(X2, Y2) / Z3 * F * u_S;
+    float near = clamp(1.0 - (Z3 - 2.2) / 2.4, 0.0, 1.0);
+    float k = pow(1.0 - t, 1.25) * (0.55 + 0.45 * near) + 0.06 * near;
+    float r = u_esp * 0.66 * min(1.0, k);
+    v_taille = 2.0 * r;
+    gl_PointSize = r < 0.35 ? 0.0 : 2.0 * r + 1.0;
+    gl_Position = vec4(p.x / u_res.x * 2.0 - 1.0, 1.0 - p.y / u_res.y * 2.0, 0.0, 1.0);
+  }`;
+  const FS = `#version 300 es
+  precision mediump float;
+  in float v_taille;
+  uniform vec3 u_encre;
+  out vec4 o;
+  void main() {
+    // a round dot with a one-pixel soft edge: crisp at any screen density
+    float r = length(gl_PointCoord - 0.5) * (v_taille + 1.0);
+    float a = clamp(v_taille * 0.5 - r + 0.5, 0.0, 1.0);
+    if (a <= 0.0) discard;
+    o = vec4(u_encre * a, a);
+  }`;
+
+  function demarre(c: HTMLCanvasElement) {
+    const gl = c.getContext('webgl2', { premultipliedAlpha: true, antialias: false, alpha: true });
+    if (!gl || gl.getParameter(gl.MAX_VERTEX_TEXTURE_IMAGE_UNITS) < 1) return;
+    const sh = (type: number, src: string) => { const s = gl.createShader(type)!; gl.shaderSource(s, src); gl.compileShader(s); return s; };
+    const prog = gl.createProgram()!;
+    gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
+    gl.useProgram(prog);
+    const u = (n: string) => gl.getUniformLocation(prog, n);
+
+    const video = document.createElement('video');
+    video.muted = true; video.loop = true; video.playsInline = true; video.preload = 'auto';
+    video.setAttribute('aria-hidden', 'true');
+    video.style.cssText = 'position:absolute;width:1px;height:1px;opacity:0;pointer-events:none';
+    c.parentElement!.appendChild(video);
+
+    let GW = 0, GH = 0, n = 0;
+    const tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    for (const [p, v] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, p, v);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    const encre = getComputedStyle(document.documentElement).getPropertyValue('--encre').trim() || '#1b1916';
+    const hex = encre.replace('#', ''); gl.uniform3f(u('u_encre'), parseInt(hex.slice(0, 2), 16) / 255, parseInt(hex.slice(2, 4), 16) / 255, parseInt(hex.slice(4, 6), 16) / 255);
+
+    const grille = () => {
+      // one dot per data texel, at the texel's centre
+      GW = video.videoWidth / 2; GH = video.videoHeight;
+      const uv = new Float32Array(GW * GH * 2);
+      for (let j = 0, k = 0; j < GH; j++) for (let i = 0; i < GW; i++) { uv[k++] = (i + 0.5) / GW; uv[k++] = (j + 0.5) / GH; }
+      const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, uv, gl.STATIC_DRAW);
+      const loc = gl.getAttribLocation(prog, 'a_uv'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+      n = GW * GH;
+    };
+    const taille = () => {
+      const dpr = Math.min(devicePixelRatio || 1, 2), b = c.getBoundingClientRect();
+      c.width = Math.round(b.width * dpr); c.height = Math.round(b.height * dpr);
+      gl.viewport(0, 0, c.width, c.height);
+      const S = Math.max(c.height, c.width / (16 / 9)) * 1.06;
+      gl.uniform2f(u('u_res'), c.width, c.height); gl.uniform1f(u('u_S'), S);
+      if (GH) gl.uniform1f(u('u_esp'), (S / GH) * 1.5 / 3.3);
+    };
+
+    const t0 = performance.now();
+    let vu = true, id = 0, pret = false;
+    const dessine = () => {
+      if (!n) return;
+      const t = (performance.now() - t0) / 1000;
+      gl.uniform1f(u('u_yaw'), (8 * Math.PI / 180) * Math.sin((2 * Math.PI * t) / 14));
+      gl.uniform1f(u('u_pitch'), (3 * Math.PI / 180) * Math.sin((2 * Math.PI * t) / 9));
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, video);
+      gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.drawArrays(gl.POINTS, 0, n);
+      if (!pret) { pret = true; document.getElementById('nuage-affiche')?.classList.add('passe'); }
+    };
+    const boucle = () => { id = requestAnimationFrame(boucle); if (video.readyState >= 2) dessine(); };
+    const marche = () => {
+      cancelAnimationFrame(id);
+      if (vu && !document.hidden) { video.play().catch(() => {}); id = requestAnimationFrame(boucle); } else video.pause();
+    };
+    video.addEventListener('loadedmetadata', () => { grille(); taille(); marche(); }, { once: true });
+    video.src = c.dataset.src!;
+    new ResizeObserver(() => { if (GW) taille(); }).observe(c);
+    new IntersectionObserver(([e]) => { vu = e.isIntersecting; if (GW) marche(); }).observe(c);
+    document.addEventListener('visibilitychange', () => { if (GW) marche(); });
+  }
+
+  // Starts once the page has loaded and the browser is idle: the still is the first thing on screen
+  if (toile && !calme.matches) {
+    const repos = (f: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(f, { timeout: 1500 }) : setTimeout(f, 200));
+    const go = () => repos(() => demarre(toile));
+    if (document.readyState === 'complete') go(); else addEventListener('load', go, { once: true });
+  }
+</script>

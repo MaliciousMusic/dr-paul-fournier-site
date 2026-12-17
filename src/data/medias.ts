@@ -1,16 +1,18 @@
 // src empty = slot waiting for an edited video. Rule: no recognisable patient, face blurred, no patient name or identifying x-ray.
 // The first one plays on the landing. date = publication date, required for Google to show the video.
 // Until Paul's own film exists, the landing plays an 18 s extract of a free stock video (Pexels licence: commercial use allowed),
-// turned into a 3D point cloud (depth estimated per frame, dots on dark slate), captioned as illustration images. The legal notice credits it.
+// redrawn as a 3D cloud of ink dots (depth estimated per frame), captioned as illustration images. The legal notice credits it.
 export const VIDEO_DEMO = {
   titre: { fr: 'Images d’illustration : un praticien et son assistante au fauteuil', en: 'Illustration footage: a practitioner and his assistant at the chair' },
-  src: 'video/nuage.mp4',
+  src: '',
+  // drawn live as a dot cloud: left half of this small video = tone, right half = depth (tools/nuage)
+  donnees: 'video/nuage-donnees.mp4',
   poster: 'video/nuage.webp',
   posterPetit: 'video/nuage-640.webp', // the same still at 640px, for phones
   son: false,
   credit: {
-    fr: 'Vidéo de la page d’accueil : images d’illustration de Pavel Danilyuk, licence Pexels, transformées en nuage de points 3D. Les personnes filmées ne sont pas liées au Dr Fournier.',
-    en: 'Home page video: illustration footage by Pavel Danilyuk, Pexels licence, turned into a 3D point cloud. The people filmed have no link with Dr Fournier.',
+    fr: 'Vidéo de la page d’accueil : images d’illustration de Pavel Danilyuk, licence Pexels, redessinées en nuage de points 3D. Les personnes filmées ne sont pas liées au Dr Fournier.',
+    en: 'Home page video: illustration footage by Pavel Danilyuk, Pexels licence, redrawn as a 3D dot cloud. The people filmed have no link with Dr Fournier.',
   },
   source: 'https://www.pexels.com/video/dentists-working-on-a-patient-6192970/',
 };
