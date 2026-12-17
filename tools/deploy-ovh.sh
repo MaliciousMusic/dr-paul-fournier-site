@@ -22,5 +22,10 @@ lftp -u "$OVH_SFTP_USER" "sftp://$OVH_SFTP_HOST" -e "
   set sftp:auto-confirm no; set net:max-retries 2;
   mirror --reverse --delete --verbose --parallel=4 --exclude-glob _headers --exclude-glob .DS_Store --exclude-glob 'google*.html' --exclude-glob 'BingSiteAuth.xml' --exclude-glob '.well-known/acme-challenge/' --exclude-glob '.ovhconfig' dist/ $DOSSIER/;
   bye"
+# IndexNow: tells Bing (and Yandex, Seznam, Naver) that every page of the sitemap changed, so they recrawl now
+KEY=$(grep -o "INDEXNOW_KEY = '[0-9a-f]*'" src/config.ts | grep -o "[0-9a-f]\{32\}")
+URLS=$(grep -o '<loc>[^<]*</loc>' dist/sitemap-0.xml | sed 's/<[^>]*>//g' | python3 -c "import json,sys;print(json.dumps([l.strip() for l in sys.stdin if l.strip()]))")
+curl -s -o /dev/null -w "IndexNow: HTTP %{http_code}\n" -H 'Content-Type: application/json; charset=utf-8' https://api.indexnow.org/indexnow \
+  -d "{\"host\":\"drpaulfournier.fr\",\"key\":\"$KEY\",\"keyLocation\":\"https://drpaulfournier.fr/$KEY.txt\",\"urlList\":$URLS}" || true
 echo "Reminder: unpublish the GitHub Pages demo once the OVH site is live (DEPLOIEMENT-OVH.md, step 0)."
 echo "Deployed. Check: curl -sI https://drpaulfournier.fr | grep -i 'content-security\|strict-transport'"

@@ -41,7 +41,9 @@ const aDonner = (): Horaires => ({ lundi: null, mardi: null, mercredi: null, jeu
 export const LIEUX = [
   {
     id: 'jaude',
+    geo: { lat: 45.776305, lng: 3.080894 }, // Base Adresse Nationale (api-adresse.data.gouv.fr), 2026-12-17
     nom: { fr: 'Cabinet de Jaude', en: 'Jaude practice' },
+    alias: ['Cabinet dentaire de Jaude', 'Dentiste Jaude Clermont-Ferrand'], // how patients name it
     adresse: '8 rue Maréchal Foch',
     cp: '63000',
     ville: 'Clermont-Ferrand',
@@ -51,6 +53,7 @@ export const LIEUX = [
   },
   {
     id: 'brioude',
+    geo: { lat: 45.288102, lng: 3.388442 }, // Base Adresse Nationale (api-adresse.data.gouv.fr), 2026-12-17
     nom: { fr: 'Cabinet de Brioude', en: 'Brioude practice' },
     adresse: '40 avenue Léon Blum',
     cp: '43100',
@@ -61,6 +64,7 @@ export const LIEUX = [
   },
   {
     id: 'clinique',
+    geo: { lat: 45.787332, lng: 3.105142 }, // Base Adresse Nationale (api-adresse.data.gouv.fr), 2026-12-17
     nom: { fr: 'Pôle Santé République', en: 'Pôle Santé République clinic' },
     adresse: '105 avenue de la République',
     cp: '63100',
@@ -71,6 +75,8 @@ export const LIEUX = [
   },
 ];
 export const adresseComplete = (l: (typeof LIEUX)[number]) => (l.adresse ? `${l.adresse}, ${l.cp} ${l.ville}` : '');
+// IndexNow key (Bing, Yandex, Seznam, Naver): public by design, its file is public/ebd7532d96101f7c0fa7c89c77559022.txt. tools/deploy-ovh.sh pings it after each deploy.
+export const INDEXNOW_KEY = 'ebd7532d96101f7c0fa7c89c77559022';
 export const telIntl = (t: string) => `+33${t.replace(/\s/g, '').slice(1)}`;
 
 // Directory and network profiles, for search engines and AI only: never shown as links on the pages.

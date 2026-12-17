@@ -18,10 +18,12 @@ export function grapheBase(site: URL, lang: Lang) {
     '@type': 'Dentist',
     '@id': `${racine(site)}#${l.id}`,
     name: `${PRATICIEN.nom}, ${l.nom[lang]}`,
+    ...('alias' in l && { alternateName: l.alias }),
     url: new URL(href(lang, 'contact'), site).href,
     image: new URL(asset(lang === 'en' ? 'og-en.png' : 'og.png'), site).href,
     parentOrganization: { '@id': idCabinet(site) },
     medicalSpecialty: 'Dentistry',
+    geo: { '@type': 'GeoCoordinates', latitude: l.geo.lat, longitude: l.geo.lng },
     hasMap: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${PRATICIEN.nom}, ${adresseComplete(l)}`)}`,
     address: { '@type': 'PostalAddress', streetAddress: l.adresse, postalCode: l.cp, addressLocality: l.ville, addressRegion: 'Auvergne-Rhône-Alpes', addressCountry: 'FR' },
     ...(l.telephone && { telephone: telIntl(l.telephone) }),
@@ -40,6 +42,8 @@ export function grapheBase(site: URL, lang: Lang) {
       alumniOf: { '@type': 'CollegeOrUniversity', name: 'Faculté de chirurgie dentaire de Clermont-Ferrand' },
       workLocation: LIEUX.filter((l) => l.adresse).map((l) => ({ '@id': `${racine(site)}#${l.id}` })),
       honorificPrefix: 'Dr',
+      // RPPS: the national health professional number, the same key the official directories use
+      identifier: { '@type': 'PropertyValue', propertyID: 'RPPS', value: PRATICIEN.rpps },
       jobTitle: PRATICIEN.titre[lang],
       description: `${PRATICIEN.nom}, ${PRATICIEN.titre[lang].toLowerCase()} à ${PRATICIEN.ville}.`,
       url: racine(site),
@@ -76,7 +80,7 @@ export function grapheBase(site: URL, lang: Lang) {
       ...(lieux.length && { department: lieux.map((l) => ({ '@id': l['@id'] })) }),
     },
     ...lieux,
-    { '@type': 'WebSite', '@id': `${racine(site)}#site`, url: racine(site), name: PRATICIEN.nom, inLanguage: ['fr', 'en'], publisher: { '@id': idPersonne(site) } },
+    { '@type': 'WebSite', '@id': `${racine(site)}#site`, url: racine(site), name: PRATICIEN.nom, alternateName: ['Docteur Paul Fournier', 'Paul Fournier chirurgien-dentiste', 'drpaulfournier.fr'], inLanguage: ['fr', 'en'], publisher: { '@id': idPersonne(site) } },
   ];
 }
 

@@ -79,8 +79,12 @@ Ne pas modifier les A/AAAA, MX, SPF, DKIM ni autodiscover. Supprimer le TXT `1|w
 
 1. **Google Search Console** : ajouter une propriété « Domaine » `drpaulfournier.fr`, vérifier par le TXT DNS (étape 3), puis soumettre `https://drpaulfournier.fr/sitemap-index.xml`.
 2. **Bing Webmaster Tools** : « Importer depuis Google Search Console » (aucune vérification de plus). Bing alimente aussi ChatGPT Search, DuckDuckGo et Copilot.
-3. **Fiches d'établissement Google** : une par cabinet (Jaude, Brioude), au nom du Dr Fournier, avec le lien vers la page Contact. Mêmes nom, adresse et téléphone que sur le site.
-4. Contrôler : `https://drpaulfournier.fr/robots.txt` (ouvert), `/llms.txt`, et le test des résultats enrichis de Google sur une page de pratique (FAQ).
+3. **Fiches d'établissement Google** (LE levier n°1 pour « dentiste Clermont-Ferrand », « dentiste Jaude », « dentiste Brioude ») : une par cabinet (Jaude, Brioude), catégorie principale « Dentiste », au nom « Dr Paul Fournier, chirurgien-dentiste », lien vers la page Contact. Nom, adresse et téléphone STRICTEMENT identiques au site, à Doctolib, aux Pages Jaunes et à l'Annuaire santé. Ajouter ensuite l'URL de chaque fiche dans `SAME_AS` (src/config.ts).
+4. **Bing Places** (bing.com/forbusiness) : importer les fiches Google une fois celles-ci vérifiées.
+5. **IndexNow** : automatique, `tools/deploy-ovh.sh` prévient Bing à chaque déploiement (clé dans `src/config.ts`, fichier `public/<clé>.txt`). Google ne l'utilise pas : lui, il passe par le sitemap.
+6. Dans Search Console : « Inspection de l'URL » puis « Demander l'indexation » pour l'accueil et `/parcours/`.
+7. Contrôler : `https://drpaulfournier.fr/robots.txt` (ouvert), `/llms.txt`, et le test des résultats enrichis de Google (accueil : Dentist ; parcours : ProfilePage).
+8. **Interdits ordinaux** (R.4127-215 et s.) : pas de Google Ads ni de « référencement prioritaire » payant, pas d'avis ni de notes affichés sur le site, pas de superlatifs. Les avis Google existent d'eux-mêmes ; ne pas les solliciter sans l'avis du conseil départemental.
 
 ## Ce qu'OVH ne fait pas
 
