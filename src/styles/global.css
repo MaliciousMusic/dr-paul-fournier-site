@@ -162,9 +162,6 @@ p, li, dd, td, th, label { overflow-wrap: break-word; }
 a.tuile:hover { background: var(--encre); color: var(--fond); }
 .tuile h2, .tuile h3 { margin-bottom: 12px; }
 .tuile p { margin: 0; font-size: 0.82rem; line-height: 1.5; opacity: 0.78; }
-.fleche { margin-top: auto; padding-top: 12px; font-size: 0.8rem; font-weight: 600; }
-.fleche::after { content: ' →'; display: inline-block; margin-left: 6px; transition: transform 0.18s ease; }
-a.tuile:hover .fleche::after { transform: translateX(6px); }
 .liens { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; margin: auto 0 0; padding: 0; list-style: none; }
 .liens a { display: block; padding: 8px 0; border-top: 1px solid var(--encre); text-decoration: none; line-height: 1.35; font-size: 0.86rem; transition: padding-left 0.15s ease; }
 .liens a:hover { font-weight: 600; padding-left: 8px; }
@@ -530,3 +527,18 @@ body { text-transform: none; letter-spacing: 0.012em; }
 .split .bref:last-child { margin-bottom: 0; }
 .section:has(+ .section-serre) { padding-bottom: clamp(14px, 2vw, 28px); }
 .tete { background-clip: padding-box; } /* the transparent rule shows the lines under it, not a pale strip */
+
+/* ---------- The actions that matter, in reverse: dark fill, light text ----------
+   Booking, referring, the two key tiles and every phone number of the footer. */
+.sous-tete .btn, .sous-tete .btn + .btn, .tuile-cle, .pied .pied-tel {
+  background: var(--encre); color: var(--carte); border-color: var(--encre);
+}
+.sous-tete .btn:hover, .sous-tete .btn + .btn:hover, .pied .pied-tel:hover, a.tuile-cle:hover { background: color-mix(in srgb, var(--encre) 86%, var(--fond)); color: var(--carte); }
+.sous-tete .btn:focus-visible, .tuile-cle:focus-visible, .pied-tel:focus-visible { outline: 2px solid var(--encre); outline-offset: 3px; }
+.tuile-cle p { opacity: 0.82; }
+.tuile-cle { justify-content: center; }
+/* footer places: the phone button sits on the bottom line of every card, whatever the address length */
+.pied-lieu { display: flex; flex-direction: column; gap: 6px; }
+.pied-lieu .pied-tel { margin-top: auto; }
+.pied-lieu .pied-tel { margin-top: auto; align-self: flex-start; }
+.pied-lieux { align-items: stretch; }

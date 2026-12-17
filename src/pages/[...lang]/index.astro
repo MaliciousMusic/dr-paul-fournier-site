@@ -19,14 +19,12 @@ const C = {
     titre: `Dr Paul Fournier, dentiste à ${v} et Brioude`,
     desc: `Chirurgien-dentiste à ${v} et Brioude : implants, greffe osseuse, dents de sagesse, chirurgie sous anesthésie générale. Rendez-vous par téléphone.`,
     h1: 'Docteur Paul Fournier, chirurgien-dentiste',
-    voir: 'Voir',
     lieux: 'Cabinets dentaires de Jaude à Clermont-Ferrand et de Brioude, et la clinique. Rendez-vous par téléphone.',
   },
   en: {
     titre: `Dr Paul Fournier, dentist in ${v} and Brioude`,
     desc: `Dental surgeon in ${v} and Brioude, France: dental implants, bone grafts, wisdom teeth, surgery under general anaesthesia. Appointments by phone.`,
     h1: 'Doctor Paul Fournier, dental surgeon',
-    voir: 'See',
     lieux: 'Dental practices at Jaude in Clermont-Ferrand and in Brioude, and the clinic. Appointments by phone.',
   },
 }[lang];
@@ -45,7 +43,7 @@ const ld = [{ '@type': 'WebPage', '@id': new URL(href(lang), Astro.site).href, n
   <Defile lang={lang} />
   <Equipe lang={lang} />
   <section class="bento bento-deux">
-    <a class="tuile" href={confreres.h}><h2>{confreres.nom}</h2><p>{confreres.p}</p><span class="fleche">{C.voir}</span></a>
-    <a class="tuile" href={contact.h}><h2>{contact.nom}</h2><p>{C.lieux}</p><span class="fleche">{C.voir}</span></a>
+    <a class="tuile tuile-cle" href={confreres.h}><h2>{confreres.nom}</h2><p>{confreres.p}</p></a>
+    <a class="tuile tuile-cle" href={contact.h}><h2>{contact.nom}</h2><p>{C.lieux}</p></a>
   </section>
 </Base>
