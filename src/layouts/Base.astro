@@ -38,6 +38,9 @@ const MOTS = {
     <meta name="description" content={description} />
     <meta name="robots" content={DRAFT ? 'noindex, nofollow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'} />
     <meta name="keywords" content={MOTS[lang]} />
+    {/* Search Console and Bing Webmaster Tools ownership: the codes are set on the host at launch, nothing in the repo */}
+    {import.meta.env.PUBLIC_GOOGLE_VERIFICATION && <meta name="google-site-verification" content={import.meta.env.PUBLIC_GOOGLE_VERIFICATION} />}
+    {import.meta.env.PUBLIC_BING_VERIFICATION && <meta name="msvalidate.01" content={import.meta.env.PUBLIC_BING_VERIFICATION} />}
     <link rel="canonical" href={canon} />
     {!sansTraduction && <>
       <link rel="alternate" hreflang="fr" href={alt('fr')} />
@@ -46,7 +49,7 @@ const MOTS = {
     </>}
     <link rel="icon" href={asset('favicon.svg')} type="image/svg+xml" />
     <link rel="apple-touch-icon" href={asset('apple-touch-icon.png')} />
-    <meta name="theme-color" content="#ffffff" />
+    <meta name="theme-color" content="#f7f4ee" />
     <meta name="author" content="Dr Paul Fournier" />
     <meta name="geo.region" content="FR-63" />
     <meta name="geo.placename" content={PRATICIEN.ville} />
@@ -113,9 +116,9 @@ const MOTS = {
   </head>
   <body>
     <a class="saut" href="#contenu">{t.skip}</a>
-    <header class="tete">
-      <div class="tete-haut topo">
-        <Topo id="tete" />
+    <header class="tete topo">
+      <Topo id="tete" /> {/* the contour lines run behind the whole header, the two calls included */}
+      <div class="tete-haut">
         <div class="tete-in">
           <a class="marque" href={href(lang)}><Logo /><span class="marque-nom">{PRATICIEN.nom}<small class="marque-titre">{PRATICIEN.titre[lang]}</small></span></a>
           <nav class="nav" aria-label="Navigation">
@@ -137,6 +140,21 @@ const MOTS = {
       </div>
     </header>
     <script>
+      // Header: slides away while reading down, comes back as soon as the reader scrolls up, always there near the top or with the menu open.
+      {
+        const tete = document.querySelector<HTMLElement>('.tete');
+        let avant = scrollY, prevu = false;
+        const suit = () => {
+          prevu = false;
+          const y = scrollY, d = y - avant;
+          if (Math.abs(d) < 6) return;
+          const ouvert = !!document.querySelector('details.mobile[open]');
+          tete?.classList.toggle('cachee', d > 0 && y > (tete?.offsetHeight || 120) && !ouvert);
+          avant = y;
+        };
+        addEventListener('scroll', () => { if (!prevu) { prevu = true; requestAnimationFrame(suit); } }, { passive: true });
+        tete?.addEventListener('focusin', () => tete.classList.remove('cachee')); // keyboard users always see where focus goes
+      }
       // Menu: press feedback, folding animation on close, and it closes with Escape or a click elsewhere.
       const menu = document.querySelector<HTMLDetailsElement>('details.mobile');
       const bouton = menu?.querySelector('summary');
@@ -210,24 +228,38 @@ const MOTS = {
       <Topo id="pied" />
       <div class="regle" aria-hidden="true"></div>
       <div class="pied-grille">
-          <div>
-            <strong>{PRATICIEN.nom}</strong><br />
-            {PRATICIEN.titre[lang]}, {PRATICIEN.ville}<br />
-            {PRATICIEN.orientation[lang]}<br />
-            {PRATICIEN.ordre[lang]}<br />
-            RPPS {PRATICIEN.rpps || <Todo />}
-          </div>
-          <ul>
-            {LIEUX.map((l) => <li>{l.nom[lang]} : {adresseComplete(l) || <Todo />}{l.telephone && <><br /><a href={`tel:${telIntl(l.telephone)}`}>{l.telephone}</a></>}</li>)}
+        <div class="pied-col">
+          <p class="pied-titre">{lang === 'fr' ? 'Le praticien' : 'The practitioner'}</p>
+          <p class="pied-nom-petit">{PRATICIEN.nom}</p>
+          <p>{PRATICIEN.titre[lang]}<br />{PRATICIEN.orientation[lang]}</p>
+          <p class="pied-meta">{PRATICIEN.ordre[lang]}<br />RPPS {PRATICIEN.rpps}</p>
+        </div>
+        <div class="pied-col pied-lieux-col">
+          <p class="pied-titre">{lang === 'fr' ? 'Où consulter' : 'Where to see him'}</p>
+          <ul class="pied-lieux">
+            {LIEUX.map((l) => (
+              <li class="pied-lieu">
+                <strong>{l.nom[lang]}</strong>
+                <span>{l.adresse}<br />{l.cp} {l.ville}</span>
+                {l.telephone && <a class="pied-tel" href={`tel:${telIntl(l.telephone)}`}>{l.telephone}</a>}
+              </li>
+            ))}
           </ul>
-          <ul>
+        </div>
+        <div class="pied-col">
+          <p class="pied-titre">{lang === 'fr' ? 'Informations' : 'Information'}</p>
+          <ul class="pied-liens">
             <li><a href={href(lang, 'mentions-legales')}>{t.mentions}</a></li>
             <li><a href={href(lang, 'confidentialite')}>{t.confidentialite}</a></li>
+            <li><a href={href(lang, 'conditions')}>{t.conditions}</a></li>
+            <li><a href={vers} hreflang={autre}>{lang === 'fr' ? 'English version' : 'Version française'}</a></li>
           </ul>
-          <div class="pied-geo">45°46′ N<br />3°05′ E<br />{PRATICIEN.ville}</div>
+        </div>
       </div>
-      <p class="pied-nom">{PRATICIEN.nom}</p>
-      <p class="pied-bas">{t.accesSoins}</p>
+      <div class="pied-bas">
+        <p>{t.accesSoins}</p>
+        <p class="pied-geo">45°46′ N · 3°05′ E · {PRATICIEN.ville}</p>
+      </div>
     </footer>
   </body>
 </html>

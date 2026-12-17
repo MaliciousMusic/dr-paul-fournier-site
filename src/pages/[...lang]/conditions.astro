@@ -1,0 +1,40 @@
+---
+import PageLegale, { type Partie } from '../../components/PageLegale.astro';
+import Todo from '../../components/Todo.astro';
+import { PRATICIEN } from '../../config';
+import { localePaths, type Lang } from '../../i18n';
+export function getStaticPaths() { return localePaths(); }
+const lang = Astro.props.lang as Lang;
+const C: { titre: string; desc: string; chapo: string; parties: Partie[] } = {
+  fr: {
+    titre: 'Conditions d’utilisation', desc: 'Conditions d’utilisation du site du Dr Paul Fournier.',
+    chapo: 'Ce que ce site est, ce qu’il n’est pas, et les règles qui s’y appliquent.',
+    parties: [
+      { titre: 'Objet du site', texte: `Ce site présente l’activité du ${PRATICIEN.nom}, ${PRATICIEN.titre.fr.toLowerCase()}, ses lieux d’exercice et les soins qu’il pratique. Il est en accès libre et gratuit. En le consultant, vous acceptez les présentes conditions.` },
+      { titre: 'Une information, pas une consultation', texte: 'Les contenus sont rédigés dans le respect du code de déontologie des chirurgiens-dentistes : ils informent de façon loyale et ne constituent ni une publicité, ni un avis médical. Chaque situation est différente : seule une consultation permet de poser un diagnostic et de proposer un traitement, et aucun résultat ne peut être garanti.' },
+      { titre: 'Pas de prise en charge à distance', texte: 'Le site ne permet ni consultation, ni diagnostic, ni suivi en ligne. En cas d’urgence, appelez le 15 ou le 112.' },
+      { titre: 'Exactitude des informations', texte: 'Les informations sont vérifiées et mises à jour avec soin, mais peuvent évoluer (horaires, adresses, techniques). En cas de doute, le cabinet vous renseigne par téléphone.' },
+      { titre: 'Liens', texte: 'Les liens vers d’autres sites sont donnés à titre d’information ; leur contenu ne relève pas de la responsabilité du praticien. Un lien vers ce site est possible sans autorisation, à condition de ne pas le présenter comme une publicité.' },
+      { titre: 'Propriété intellectuelle', texte: 'Textes, dessins, logo et vidéos sont protégés par le droit d’auteur. Toute reproduction, même partielle, demande un accord écrit.' },
+      { titre: 'Données personnelles', texte: 'La façon dont vos données sont traitées est décrite sur la page Confidentialité.' },
+      { titre: 'Droit applicable', texte: 'Ces conditions sont soumises au droit français. Elles peuvent être modifiées à tout moment ; la version en ligne fait foi.' },
+    ],
+  },
+  en: {
+    titre: 'Terms of use', desc: 'Terms of use of Dr Paul Fournier’s website.',
+    chapo: 'What this site is, what it is not, and the rules that apply to it.',
+    parties: [
+      { titre: 'Purpose of the site', texte: `This site presents the practice of ${PRATICIEN.nom}, ${PRATICIEN.titre.en.toLowerCase()}, where he works and the treatments he provides. Access is free. By using it, you accept these terms.` },
+      { titre: 'Information, not a consultation', texte: 'The content follows the French code of ethics for dental surgeons: it informs fairly and is neither advertising nor medical advice. Every situation is different: only a consultation can lead to a diagnosis and a treatment proposal, and no result can be guaranteed.' },
+      { titre: 'No remote care', texte: 'The site offers no online consultation, diagnosis or follow-up. In an emergency, call 15 or 112.' },
+      { titre: 'Accuracy', texte: 'The information is checked and updated with care but may change (hours, addresses, techniques). If in doubt, the practice will answer by phone.' },
+      { titre: 'Links', texte: 'Links to other sites are given for information; their content is not the practitioner’s responsibility. You may link to this site without permission, provided you do not present it as advertising.' },
+      { titre: 'Intellectual property', texte: 'Texts, drawings, logo and videos are protected by copyright. Any reproduction, even partial, requires written consent.' },
+      { titre: 'Personal data', texte: 'How your data is handled is described on the Privacy page.' },
+      { titre: 'Governing law', texte: 'These terms are governed by French law. They may change at any time; the online version prevails.' },
+    ],
+  },
+}[lang];
+---
+<PageLegale lang={lang} titre={C.titre} description={C.desc} chemin="conditions" chapo={C.chapo} parties={C.parties} />
+<Todo t="à faire relire" />

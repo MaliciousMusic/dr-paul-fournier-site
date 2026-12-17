@@ -1,0 +1,77 @@
+# Mise en ligne sur OVH : drpaulfournier.fr
+
+État relevé le 17/12/2026 (`dig`, `curl`).
+
+## Ce qui est déjà en place
+
+| Élément | Valeur actuelle | État |
+|---|---|---|
+| Serveurs DNS | ns200.anycast.me, dns200.anycast.me (OVH) | OK |
+| A / AAAA (domaine et www) | 51.91.236.255 / 2001:41d0:301::29 | Hébergement OVH, page « Site en construction » |
+| Certificat HTTPS | Let's Encrypt, expire le 15/03/2027, renouvellement automatique | OK |
+| MX (e-mail Zimbra) | mx1 (1), mx2 (5), mx3 (100) .mail.ovh.net | OK, **ne pas toucher** |
+| SPF | `v=spf1 include:mx.ovh.com -all` | OK |
+| DKIM | `ovhmo-selector-1._domainkey` (CNAME vers OVH) | OK |
+| Autodiscover | SRV + CNAME vers mailconfig.ovh.net | OK |
+| DMARC | aucun | **À ajouter** |
+| CAA | aucun | **À ajouter** |
+| DNSSEC | non activé (pas de DS) | **À activer** |
+
+## 1. Hébergement
+
+Le domaine pointe déjà sur un cluster d'hébergement web OVH (page « Site en construction », certificat actif).
+Dans l'espace client : **Web Cloud > Hébergements**. Vérifier que l'offre est liée à drpaulfournier.fr, puis noter :
+
+- le **serveur SFTP** (`ftp.clusterXXX.hosting.ovh.net`) et le **login** (onglet FTP-SSH) ;
+- le **dossier racine** du multisite (en général `www`) ;
+- l'option **SSL** : Let's Encrypt, active.
+
+Si aucune offre n'apparaît, il faut en commander une : l'offre **Perso** suffit (site statique, sans base de données).
+
+## 2. Déploiement
+
+```bash
+sudo apt install lftp
+OVH_SFTP_USER=xxxxx OVH_SFTP_HOST=ftp.clusterXXX.hosting.ovh.net ./tools/deploy-ovh.sh
+```
+
+Le script construit le site en mode public (`PUBLIC_LIVE=1`, `PUBLIC_HOST=ovh`), vérifie qu'il n'est plus en brouillon, puis copie `dist/` en SFTP (seuls les fichiers modifiés sont envoyés, les fichiers retirés sont supprimés).
+Le `.htaccess` généré (`tools/htaccess.mjs`) applique :
+
+- HTTPS obligatoire, `www` redirigé vers `drpaulfournier.fr` (301) ;
+- les en-têtes de sécurité de `public/_headers` : CSP par empreintes, HSTS, X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy, COOP/CORP ;
+- le cache long des fichiers `_astro/`, la compression, pas de listing de dossiers, la page 404 du site.
+
+Le mot de passe SFTP n'est jamais écrit dans le dépôt : lftp le demande.
+
+## 3. Zone DNS : à ajouter (Web Cloud > Noms de domaine > drpaulfournier.fr > Zone DNS)
+
+| Type | Sous-domaine | Valeur | Pourquoi |
+|---|---|---|---|
+| TXT | `_dmarc` | `v=DMARC1; p=quarantine; adkim=s; aspf=s; rua=mailto:dmarc@drpaulfournier.fr` | Empêche qu'on envoie des e-mails au nom du cabinet. Créer l'adresse `dmarc@` dans Zimbra, ou retirer `rua`. Passer à `p=reject` après 4 semaines sans problème. |
+| CAA | (vide) | `0 issue "letsencrypt.org"` | Seul Let's Encrypt peut émettre un certificat pour le domaine. |
+| CAA | (vide) | `0 iodef "mailto:securite@drpaulfournier.fr"` | Adresse d'alerte en cas de demande refusée. |
+| TXT | (vide) | `google-site-verification=…` | Propriété du domaine dans Google Search Console (étape 5). |
+
+Ne pas modifier les A/AAAA, MX, SPF, DKIM ni autodiscover. Supprimer le TXT `1|www.drpaulfournier.fr` seulement si OVH l'indique (il sert à leur multisite).
+
+**DNSSEC** : Noms de domaine > drpaulfournier.fr > onglet « Serveurs DNS » > activer DNSSEC (un clic, les DNS étant chez OVH).
+
+## 4. Sécurité du compte et du domaine
+
+- Espace client OVH : **double authentification** (application TOTP) et e-mail de récupération à jour.
+- Domaine : **verrouillage contre le transfert** (activé par défaut, à vérifier), renouvellement automatique (déjà activé jusqu'en 2029).
+- Zimbra : mot de passe long et unique pour chaque boîte.
+- Après la mise en ligne, vérifier la note des en-têtes : `https://securityheaders.com/?q=drpaulfournier.fr` (objectif A+) et `https://www.ssllabs.com/ssltest/analyze.html?d=drpaulfournier.fr` (objectif A).
+- `/.well-known/security.txt` indique où signaler une faille (expire le 17/12/2027 : à renouveler).
+
+## 5. Référencement après la mise en ligne
+
+1. **Google Search Console** : ajouter une propriété « Domaine » `drpaulfournier.fr`, vérifier par le TXT DNS (étape 3), puis soumettre `https://drpaulfournier.fr/sitemap-index.xml`.
+2. **Bing Webmaster Tools** : « Importer depuis Google Search Console » (aucune vérification de plus). Bing alimente aussi ChatGPT Search, DuckDuckGo et Copilot.
+3. **Fiches d'établissement Google** : une par cabinet (Jaude, Brioude), au nom du Dr Fournier, avec le lien vers la page Contact. Mêmes nom, adresse et téléphone que sur le site.
+4. Contrôler : `https://drpaulfournier.fr/robots.txt` (ouvert), `/llms.txt`, et le test des résultats enrichis de Google sur une page de pratique (FAQ).
+
+## Ce qu'OVH ne fait pas
+
+La liste de diffusion (`functions/api`, base D1) ne fonctionne que sur Cloudflare. Avec `PUBLIC_HOST=ovh`, le formulaire est retiré de la page Événements, et la page Confidentialité le dit.

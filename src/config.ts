@@ -15,11 +15,17 @@ export const PRATICIEN = {
     en: 'Practice focused on surgical dentistry',
   },
   ville: 'Clermont-Ferrand',
-  rpps: '',
+  rpps: '10100423093', // Santé.fr, checked 2026-12-17
   ordre: { fr: 'Ordre national des chirurgiens-dentistes', en: 'French National Order of Dental Surgeons' },
   telephone: '', // one line for both practices, e.g. '04 73 00 00 00'. Empty: the header call goes to the contact page, which has a number per practice
   email: '', // direct address for colleagues
-  statut: '', // legal form and registration numbers for the legal notice
+  // legal form and registration numbers for the legal notice: INSEE / RNE, checked 2026-12-17
+  statut: 'Entrepreneur individuel, SIREN 752 893 107',
+  siret: '752 893 107 00066', // registered office, Jaude
+  diplome: { fr: 'Diplôme d’État de docteur en chirurgie dentaire, Université Clermont-Ferrand 1, 2012', en: 'State doctorate in dental surgery, Université Clermont-Ferrand 1, 2012' },
+  convention: { fr: 'Conventionné secteur 1 (tarifs de l’Assurance maladie, dépassements uniquement sur les actes hors nomenclature, après devis)', en: 'Contracted with French national health insurance, sector 1 (standard rates; extra fees only for procedures outside the national schedule, after a quote)' },
+  assurance: '', // professional liability insurer and the area it covers: to ask Paul
+  secteur: { fr: 'Conventionné secteur 1', en: 'Contracted with French national health insurance (sector 1)' },
 };
 
 // Opening hours, one entry per day: null = not given yet (shown as a dash), [] = closed, else the ranges in 24 h time.
@@ -28,7 +34,7 @@ export const JOURS = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi
 export type Horaires = Record<(typeof JOURS)[number], [string, string][] | null>;
 const aDonner = (): Horaires => ({ lundi: null, mardi: null, mercredi: null, jeudi: null, vendredi: null, samedi: null, dimanche: null });
 
-// Addresses and phones of the two practices come from Santé.fr (November 2026), to be confirmed by Paul. Clinic: still to give.
+// Addresses and phones: Santé.fr (official, checked 2026-12-17), to be confirmed by Paul. Clinic: Elsan's own page lists him at Pôle Santé République.
 export const LIEUX = [
   {
     id: 'jaude',
@@ -52,10 +58,10 @@ export const LIEUX = [
   },
   {
     id: 'clinique',
-    nom: { fr: 'La clinique', en: 'The clinic' },
-    adresse: '',
-    cp: '',
-    ville: '',
+    nom: { fr: 'Pôle Santé République', en: 'Pôle Santé République clinic' },
+    adresse: '105 avenue de la République',
+    cp: '63100',
+    ville: 'Clermont-Ferrand',
     horaires: aDonner(),
     telephone: '04 73 75 80 58', // same line as the Jaude practice
     usage: { fr: 'Interventions sous anesthésie générale', en: 'Procedures under general anaesthesia' },
@@ -66,7 +72,10 @@ export const telIntl = (t: string) => `+33${t.replace(/\s/g, '').slice(1)}`;
 
 // Directory and network profiles, for search engines and AI only: never shown as links on the pages.
 export const SAME_AS: string[] = [
-  // 'https://www.eugenol.com/profils/dr-paul-fournier-3500', // to enable once Paul has confirmed it is his
+  'https://www.sante.fr/chirurgie-dentaire/clermont-ferrand/dr-fournier-paul-0',
+  'https://www.elsan.care/fr/praticien/chirurgien-dentiste/fournier-paul',
+  'https://www.idref.fr/165789719',
+  'https://www.eugenol.com/profils/dr-paul-fournier-3500',
 ];
 
 // The team around Paul, shown on the home page. Empty role or photo: left blank until Paul gives them.
@@ -75,3 +84,11 @@ export const EQUIPE = [
   { id: 'elodie-galtier', prenom: 'Élodie', nom: 'Galtier', role: { fr: '', en: '' }, photo: '' },
   { id: 'alexandrine', prenom: 'Alexandrine', nom: '', role: { fr: '', en: '' }, photo: '' },
 ];
+
+// Where the site lives. 'ovh': static files on an OVH web hosting plan, in France (no mailing list form: it needs Cloudflare).
+// 'cloudflare': Cloudflare Pages with the D1 mailing list. The legal notice, privacy page and form follow this switch.
+export const HEBERGEUR: 'ovh' | 'cloudflare' = (import.meta.env.PUBLIC_HOST as 'ovh' | 'cloudflare') || 'ovh';
+export const HEBERGEURS = {
+  ovh: { nom: 'OVH SAS', adresse: { fr: '2 rue Kellermann, 59100 Roubaix, France', en: '2 rue Kellermann, 59100 Roubaix, France' }, tel: '1007', ue: true },
+  cloudflare: { nom: 'Cloudflare, Inc.', adresse: { fr: '101 Townsend St, San Francisco, CA 94107, États-Unis', en: '101 Townsend St, San Francisco, CA 94107, USA' }, tel: '+1 650 319 8930', ue: false },
+};

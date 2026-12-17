@@ -1,4 +1,4 @@
-// Newest first. "aConfirmer" = found on Eugenol, not yet confirmed by Paul: shown with a tag in draft, hidden at launch.
+// Newest first. Source: Eugenol event pages listing Dr Fournier as speaker (checked 2026-12-17). "aConfirmer": true hides an entry at launch.
 export const EVENEMENTS = [
   {
     date: '2025-12-11',
@@ -6,7 +6,7 @@ export const EVENEMENTS = [
     lieu: 'Clermont-Ferrand',
     organisateur: 'Domimplant Formation',
     role: { fr: 'Formation de deux jours, en petit groupe', en: 'Two-day course, small group' },
-    aConfirmer: true,
+    aConfirmer: false,
   },
   {
     date: '2024-03-28',
@@ -14,7 +14,7 @@ export const EVENEMENTS = [
     lieu: 'Clermont-Ferrand',
     organisateur: 'École de chirurgie orale Ambroise Paré',
     role: { fr: 'Formation de deux jours, en petit groupe', en: 'Two-day course, small group' },
-    aConfirmer: true,
+    aConfirmer: false,
   },
   {
     date: '2023-10-12',
@@ -22,6 +22,6 @@ export const EVENEMENTS = [
     lieu: 'Clermont-Ferrand',
     organisateur: 'École de chirurgie orale Ambroise Paré',
     role: { fr: 'Formation', en: 'Course' },
-    aConfirmer: true,
+    aConfirmer: false,
   },
 ];

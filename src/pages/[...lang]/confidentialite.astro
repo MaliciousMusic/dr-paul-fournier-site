@@ -1,43 +1,43 @@
 ---
-import Base from '../../layouts/Base.astro';
-import TetePage from '../../components/TetePage.astro';
+import PageLegale, { type Partie } from '../../components/PageLegale.astro';
 import Todo from '../../components/Todo.astro';
-import { PRATICIEN } from '../../config';
+import { HEBERGEUR, PRATICIEN } from '../../config';
+const ovh = HEBERGEUR === 'ovh';
 import { localePaths, type Lang } from '../../i18n';
 export function getStaticPaths() { return localePaths(); }
 const lang = Astro.props.lang as Lang;
-const C = {
+const C: { titre: string; desc: string; chapo: string; parties: Partie[] } = {
   fr: {
     titre: 'Confidentialité', desc: 'Comment le site du Dr Paul Fournier utilise vos données.',
-    blocs: [
-      ['Ce que le site ne fait pas', 'Pas de prise de rendez-vous en ligne, pas de dossier médical, pas de cookie publicitaire, pas de bandeau parce que rien ne le nécessite. Merci de ne pas envoyer d’informations médicales par e-mail.'],
-      ['La liste de diffusion', 'Si vous vous inscrivez, nous conservons votre adresse e-mail, votre profession, la langue choisie et la date de votre accord, uniquement pour vous annoncer des formations et des événements. Vous pouvez vous désinscrire à tout moment, et ces données sont alors supprimées.'],
-      ['Mesure de fréquentation', 'Le site utilise des statistiques de fréquentation anonymes fournies par son hébergeur, sans cookie.'],
-      ['Hébergement', 'Le site et la liste de diffusion sont hébergés par Cloudflare. Cette société américaine peut traiter des données hors de l’Union européenne.'],
-      ['Vos droits', 'Vous pouvez demander l’accès à vos données, leur correction ou leur suppression, et saisir la CNIL.'],
+    chapo: 'Ce que le site fait de vos données, et surtout ce qu’il ne fait pas.',
+    parties: [
+      { titre: 'Responsable du traitement', texte: `${PRATICIEN.nom}, ${PRATICIEN.titre.fr.toLowerCase()}, aux adresses des cabinets indiquées sur la page Contact.` },
+      { titre: 'Ce que le site ne fait pas', texte: 'Pas de prise de rendez-vous en ligne, pas de dossier médical, pas de formulaire de santé, pas de cookie publicitaire ni de traceur : c’est pourquoi aucun bandeau ne vous demande votre accord. Merci de ne jamais envoyer d’informations médicales par e-mail : parlez-en au cabinet.' },
+      { titre: 'Votre dossier de patient', texte: 'Votre dossier est tenu au cabinet, couvert par le secret médical, et n’a aucun lien avec ce site.' },
+      ...(ovh ? [] : [{ titre: 'La liste de diffusion', texte: 'Si vous vous inscrivez, nous conservons votre adresse e-mail, votre profession, la langue choisie et la date de votre accord, uniquement pour vous annoncer des formations et des événements. Base légale : votre consentement, que vous pouvez retirer à tout moment par le lien de désinscription. Ces données sont alors supprimées, et ne sont jamais cédées ni vendues.' }]),
+      { titre: 'Mesure de fréquentation', texte: ovh ? 'Aucune mesure d’audience, aucun cookie, aucun traceur.' : 'Le site utilise des statistiques de fréquentation anonymes fournies par son hébergeur, sans cookie et sans suivi d’un site à l’autre.' },
+      { titre: 'Hébergement et transferts', texte: ovh ? 'Le site est hébergé en France par OVH SAS (Roubaix). Aucune donnée n’est transférée hors de l’Union européenne.' : 'Le site et la liste de diffusion sont hébergés par Cloudflare. Cette société américaine peut traiter des données hors de l’Union européenne, dans le cadre des garanties prévues par le règlement européen (cadre de protection des données UE–États-Unis et clauses contractuelles types).' },
+      { titre: 'Durée de conservation', texte: (ovh ? '' : 'Les adresses de la liste de diffusion sont conservées tant que vous restez inscrit. ') + 'Les journaux techniques de l’hébergeur ne sont gardés que le temps nécessaire à la sécurité du site.' },
+      { titre: 'Vos droits', texte: 'Vous pouvez demander l’accès à vos données, leur correction, leur effacement, leur portabilité, la limitation de leur traitement, ou vous y opposer. Si vous estimez que vos droits ne sont pas respectés, vous pouvez saisir la CNIL (cnil.fr).' },
+      { titre: 'Contact', texte: `Pour toute demande sur vos données : ${PRATICIEN.email || 'écrivez au cabinet (adresse sur la page Contact)'}.` },
     ],
-    contact: 'Contact pour ces demandes :',
   },
   en: {
     titre: 'Privacy', desc: 'How Dr Paul Fournier’s website uses your data.',
-    blocs: [
-      ['What the site does not do', 'No online booking, no medical file, no advertising cookie, and no banner because nothing requires one. Please do not send medical information by e-mail.'],
-      ['The mailing list', 'If you sign up, we keep your e-mail address, your profession, your language and the date of your consent, only to announce courses and events. You can unsubscribe at any time, and this data is then deleted.'],
-      ['Audience measurement', 'The site uses anonymous visit statistics from its hosting provider, without cookies.'],
-      ['Hosting', 'The site and the mailing list are hosted by Cloudflare. This US company may process data outside the European Union.'],
-      ['Your rights', 'You can request access to your data, its correction or deletion, and contact the French data protection authority (CNIL).'],
+    chapo: 'What the site does with your data, and above all what it does not do.',
+    parties: [
+      { titre: 'Data controller', texte: `${PRATICIEN.nom}, ${PRATICIEN.titre.en.toLowerCase()}, at the practice addresses given on the Contact page.` },
+      { titre: 'What the site does not do', texte: 'No online booking, no medical file, no health form, no advertising cookie or tracker: that is why no banner asks for your consent. Please never send medical information by e-mail: talk about it at the practice.' },
+      { titre: 'Your patient file', texte: 'Your file is kept at the practice, protected by medical confidentiality, and has no link with this site.' },
+      ...(ovh ? [] : [{ titre: 'The mailing list', texte: 'If you sign up, we keep your e-mail address, your profession, your language and the date of your consent, only to announce courses and events. Legal basis: your consent, which you can withdraw at any time with the unsubscribe link. This data is then deleted, and it is never shared or sold.' }]),
+      { titre: 'Audience measurement', texte: ovh ? 'No audience measurement, no cookie, no tracker.' : 'The site uses anonymous visit statistics from its hosting provider, without cookies and without cross-site tracking.' },
+      { titre: 'Hosting and transfers', texte: ovh ? 'The site is hosted in France by OVH SAS (Roubaix). No data is transferred outside the European Union.' : 'The site and the mailing list are hosted by Cloudflare. This US company may process data outside the European Union, under the safeguards set by the GDPR (EU–US Data Privacy Framework and standard contractual clauses).' },
+      { titre: 'Retention', texte: (ovh ? '' : 'Mailing list addresses are kept as long as you stay subscribed. ') + 'The hosting provider’s technical logs are kept only as long as the site’s security requires.' },
+      { titre: 'Your rights', texte: 'You can request access to your data, its correction, deletion or portability, restrict its processing, or object to it. If you believe your rights are not respected, you can contact the French data protection authority (cnil.fr).' },
+      { titre: 'Contact', texte: `For any request about your data: ${PRATICIEN.email || 'write to the practice (address on the Contact page)'}.` },
     ],
-    contact: 'Contact for these requests:',
   },
 }[lang];
 ---
-<Base lang={lang} titre={`${C.titre} | ${PRATICIEN.nom}`} description={C.desc} chemin="confidentialite">
-  <TetePage lang={lang} titre={C.titre} />
-  <section class="section">
-    <div class="large etroit">
-      {C.blocs.map(([a, b]) => <><h2>{a}</h2><p>{b}</p></>)}
-      <p>{C.contact} {PRATICIEN.email || <Todo />}</p>
-      <Todo t="à faire relire" />
-    </div>
-  </section>
-</Base>
+<PageLegale lang={lang} titre={C.titre} description={C.desc} chemin="confidentialite" chapo={C.chapo} parties={C.parties} />
+<Todo t="à faire relire" />

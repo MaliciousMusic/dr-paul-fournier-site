@@ -1,0 +1,41 @@
+---
+// The legal pages (legal notice, privacy, terms of use) share one reading layout: a short contents list that stays in view
+// on the left, numbered sections on the right, a comfortable line length. An empty value is simply left out.
+import Base from '../layouts/Base.astro';
+import TetePage from './TetePage.astro';
+import { PRATICIEN } from '../config';
+import { href, type Lang } from '../i18n';
+export interface Partie { titre: string; texte?: string | string[]; lignes?: [string, string][] }
+interface Props { lang: Lang; titre: string; description: string; chemin: string; chapo: string; parties: Partie[] }
+const { lang, titre, description, chemin, chapo, parties } = Astro.props;
+const id = (t: string) => t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const T = {
+  fr: { sommaire: 'Sommaire', maj: 'Mise à jour : décembre 2026', autres: 'Voir aussi', pages: [['mentions-legales', 'Mentions légales'], ['confidentialite', 'Confidentialité'], ['conditions', 'Conditions d’utilisation']] },
+  en: { sommaire: 'Contents', maj: 'Last updated: December 2026', autres: 'See also', pages: [['mentions-legales', 'Legal notice'], ['confidentialite', 'Privacy'], ['conditions', 'Terms of use']] },
+}[lang];
+const visibles = parties
+  .map((p) => ({ ...p, lignes: p.lignes?.filter(([, v]) => v), texte: p.texte ? [p.texte].flat() : [] }))
+  .filter((p) => p.texte.length || p.lignes?.length);
+---
+<Base lang={lang} titre={`${titre} | ${PRATICIEN.nom}`} description={description} chemin={chemin}>
+  <TetePage lang={lang} titre={titre} chapo={chapo} />
+  <section class="legal">
+    <div class="large legal-grille">
+      <nav class="legal-sommaire" aria-label={T.sommaire}>
+        <p class="legal-etiquette">{T.sommaire}</p>
+        <ol>{visibles.map((p) => <li><a href={`#${id(p.titre)}`}>{p.titre}</a></li>)}</ol>
+        <p class="legal-maj">{T.maj}</p>
+      </nav>
+      <div class="legal-texte">
+        {visibles.map((p, i) => (
+          <section id={id(p.titre)}>
+            <h2><span class="legal-num">{String(i + 1).padStart(2, '0')}</span>{p.titre}</h2>
+            {p.lignes?.length ? <dl class="legal-lignes">{p.lignes.map(([a, b]) => <div><dt>{a}</dt><dd>{b}</dd></div>)}</dl> : null}
+            {p.texte.map((t) => <p>{t}</p>)}
+          </section>
+        ))}
+        <p class="legal-autres">{T.autres} : {T.pages.filter(([c]) => c !== chemin).map(([c, n], k) => <>{k > 0 && ' · '}<a href={href(lang, c)}>{n}</a></>)}</p>
+      </div>
+    </div>
+  </section>
+</Base>

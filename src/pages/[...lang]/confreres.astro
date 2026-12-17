@@ -3,7 +3,7 @@ import Base from '../../layouts/Base.astro';
 import TetePage from '../../components/TetePage.astro';
 import Annexes from '../../components/Annexes.astro';
 import Todo from '../../components/Todo.astro';
-import { PRATICIEN, SHOW_PEER_WORDS } from '../../config';
+import { LIEUX, PRATICIEN, SHOW_PEER_WORDS, telIntl } from '../../config';
 import { fil } from '../../seo';
 import { UI, localePaths, type Lang } from '../../i18n';
 export function getStaticPaths() { return localePaths(); }
@@ -17,9 +17,9 @@ const C = {
     cas: ['Manque d’os avant la pose d’un implant', 'Reconstruction complète d’une ou deux arcades', 'Dents de sagesse difficiles', 'Chirurgie plastique parodontale', 'Patients très anxieux, chirurgie sous anesthésie générale à la clinique'],
     casNote: 'liste et critères à préciser avec Paul',
     commentT: 'Comment ça se passe',
-    comment: ['Vous écrivez au Dr Fournier en décrivant le cas', 'Il vous répond et organise la prise en charge', 'Votre patient vous revient, avec un compte rendu'],
+    comment: ['Vous contactez le Dr Fournier en décrivant le cas', 'Il vous répond et organise la prise en charge', 'Votre patient vous revient, avec un compte rendu'],
     secret: 'Pas de nom ni de document identifiant le patient dans un e-mail classique. Pour transmettre un dossier, passez par une messagerie sécurisée de santé.',
-    ecrire: 'Écrire au Dr Fournier', sujet: 'Adressage d’un patient',
+    ecrire: 'Écrire au Dr Fournier', appeler: 'Appeler le cabinet', sujet: 'Adressage d’un patient',
   },
   en: {
     seo: `Refer a patient to Dr Paul Fournier, ${PRATICIEN.ville}`, desc: `Dentists and physicians: refer a patient to Dr Paul Fournier in ${PRATICIEN.ville}, France, for suitable cases, with direct contact by e-mail.`,
@@ -28,17 +28,19 @@ const C = {
     cas: ['Insufficient bone before implant placement', 'Full reconstruction of one or both arches', 'Difficult wisdom teeth', 'Periodontal plastic surgery', 'Very anxious patients, surgery under general anaesthesia at the clinic'],
     casNote: 'list and criteria to be specified with Paul',
     commentT: 'How it works',
-    comment: ['You write to Dr Fournier describing the case', 'He answers and arranges the treatment', 'Your patient returns to you, with a report'],
+    comment: ['You contact Dr Fournier describing the case', 'He answers and arranges the treatment', 'Your patient returns to you, with a report'],
     secret: 'No patient name or identifying document in a regular e-mail. To send a file, use a secure health messaging service.',
-    ecrire: 'Write to Dr Fournier', sujet: 'Patient referral',
+    ecrire: 'Write to Dr Fournier', appeler: 'Call the practice', sujet: 'Patient referral',
   },
 }[lang];
-const mail = PRATICIEN.email ? `mailto:${PRATICIEN.email}?subject=${encodeURIComponent(C.sujet)}` : '#';
+// No address yet: the button calls the Jaude practice instead of leading nowhere
+const mail = PRATICIEN.email ? `mailto:${PRATICIEN.email}?subject=${encodeURIComponent(C.sujet)}` : `tel:${telIntl(LIEUX[0].telephone)}`;
+const libelle = PRATICIEN.email ? C.ecrire : C.appeler;
 const ld = [fil(Astro.site!, lang, [{ nom: t.accueil, chemin: '' }, { nom: t.adresser, chemin: 'confreres' }])];
 ---
 <Base lang={lang} titre={C.seo} description={C.desc} chemin="confreres" ld={ld}>
   <TetePage lang={lang} titre={t.adresser} chapo={C.chapo} sur={C.sur}>
-    <div class="actions"><a class="btn btn-plein" href={mail}>{C.ecrire}</a> {!PRATICIEN.email && <Todo t="adresse e-mail" />}</div>
+    <div class="actions"><a class="btn btn-plein" href={mail}>{libelle}</a></div>
   </TetePage>
   <section class="section">
     <div class="large split">

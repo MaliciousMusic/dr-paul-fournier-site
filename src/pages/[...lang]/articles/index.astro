@@ -3,7 +3,6 @@ import { getCollection } from 'astro:content';
 import Base from '../../../layouts/Base.astro';
 import TetePage from '../../../components/TetePage.astro';
 import Annexes from '../../../components/Annexes.astro';
-import Todo from '../../../components/Todo.astro';
 import { DRAFT, PRATICIEN } from '../../../config';
 import { PRESSE } from '../../../data/presse';
 import { fil, idPersonne } from '../../../seo';
@@ -30,10 +29,9 @@ const ld = [
         <h2>{C.art}</h2>
         {articles.map((a) => (
           <a class="ligne-media" href={href(lang, `articles/${a.id}`)} style="text-decoration:none">
-            <div><strong>{a.data.titre}</strong> {a.data.brouillon && <Todo t={C.pl} />}<br /><span class="note">{a.data.description}</span></div>
+            <div><strong>{a.data.titre}</strong><br /><span class="note">{a.data.description}</span></div>
           </a>
         ))}
-        <Todo t={C.aFaire} />
       </div>
       <div>
         <h2>{C.presse}</h2>
@@ -43,7 +41,6 @@ const ld = [
             <a class="btn btn-contour" href={p.lien} rel="noopener">{C.voir}</a>
           </div>
         ))}
-        <Todo t="autres passages presse" />
       </div>
     </div>
   </section>

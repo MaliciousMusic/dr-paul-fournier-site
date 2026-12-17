@@ -3,6 +3,7 @@
 import type { APIRoute } from 'astro';
 import { EQUIPE, LIEUX, PRATICIEN, adresseComplete } from '../config';
 import { PRATIQUES } from '../data/pratiques';
+import { CONTENU } from '../data/pratiques-contenu';
 import { CATEGORIES } from '../data/categories';
 import { href } from '../i18n';
 
@@ -14,6 +15,8 @@ export const GET: APIRoute = ({ site }) => {
     `# ${PRATICIEN.nom}, chirurgien-dentiste à ${PRATICIEN.ville} et Brioude`,
     '',
     `> Le Dr Paul Fournier est chirurgien-dentiste (dentiste) à ${PRATICIEN.ville}, au cabinet de Jaude, et à Brioude (Haute-Loire). ${PRATICIEN.orientation.fr} : implants dentaires, greffe et régénération osseuse, reconstruction complète sur implants, dents de sagesse, chirurgie plastique parodontale, chirurgie sous anesthésie générale à la clinique. Formé à la faculté de chirurgie dentaire de Clermont-Ferrand. Inscrit à l'${PRATICIEN.ordre.fr}. Les rendez-vous se prennent par téléphone.`,
+    '',
+    `Texte intégral (pratiques, déroulement, durées, questions fréquentes, articles) : ${new URL('llms-full.txt', site).href}`,
     '',
     `Dr Paul Fournier is a dental surgeon (dentist) in ${PRATICIEN.ville} and Brioude, France. English version: ${new URL(href('en'), site).href}`,
     '',
@@ -30,6 +33,9 @@ export const GET: APIRoute = ({ site }) => {
     '## Pages',
     `- [Accueil](${url()})`,
     ...(Object.keys(CATEGORIES) as (keyof typeof CATEGORIES)[]).map((c) => `- [${CATEGORIES[c].nom.fr}](${url(c)}) : ${CATEGORIES[c].phrase.fr}`),
+    '',
+    '## Questions fréquentes',
+    ...PRATIQUES.flatMap((p) => (CONTENU[p.slug]?.faq ?? []).map((f) => `- ${f.q.fr} ${f.r.fr} (${url(`pratiques/${p.slug}`)})`)),
     '',
     '## Pour les confrères',
     `- [Adresser un patient](${url('confreres')}) : contact direct avec le Dr Fournier.`,

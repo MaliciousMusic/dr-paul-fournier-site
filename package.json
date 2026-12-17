@@ -7,7 +7,7 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && node tools/csp.mjs",
+    "build": "astro build && node tools/csp.mjs && node tools/htaccess.mjs",
     "preview": "wrangler pages dev dist --d1=DB --compatibility-date=2026-10-01",
     "db:init": "wrangler d1 execute site-dr-fournier --local --file=db/schema.sql"
   },

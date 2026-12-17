@@ -3,7 +3,6 @@ import { getCollection, render } from 'astro:content';
 import Base from '../../../layouts/Base.astro';
 import TetePage from '../../../components/TetePage.astro';
 import Annexes from '../../../components/Annexes.astro';
-import Todo from '../../../components/Todo.astro';
 import { DRAFT, PRATICIEN } from '../../../config';
 import { PRATIQUES } from '../../../data/pratiques';
 import { fil, idPersonne } from '../../../seo';
@@ -28,7 +27,9 @@ const ld = [
   {
     '@type': 'Article', headline: d.titre, description: d.description, inLanguage: lang,
     author: { '@id': idPersonne(site) }, publisher: { '@id': idPersonne(site) }, image: new URL(asset('og.png'), site).href,
-    ...(d.date && { datePublished: d.date.toISOString() }),
+    ...(d.date && { datePublished: d.date.toISOString(), dateModified: d.date.toISOString() }),
+    ...(d.sources.length && { citation: d.sources.map((x) => ({ '@type': 'CreativeWork', name: x.nom, url: x.lien })) }),
+    ...(pratique && { about: { '@type': 'MedicalProcedure', name: pratique.seo[lang] } }),
   },
   fil(site, lang, [{ nom: UI[lang].accueil, chemin: '' }, { nom: parent, chemin: 'articles' }, { nom: d.titre, chemin: `articles/${a.id}` }]),
 ];
@@ -37,11 +38,11 @@ const ld = [
   <TetePage lang={lang} titre={d.titre} parent={{ nom: parent, chemin: 'articles' }} />
   <section class="section">
     <article class="large etroit contenu">
-      <p class="note">{par} {PRATICIEN.nom}, {PRATICIEN.titre[lang].toLowerCase()} à {PRATICIEN.ville}. {d.brouillon && <Todo t="brouillon à valider par Paul" />}</p>
+      <p class="note">{par} {PRATICIEN.nom}, {PRATICIEN.titre[lang].toLowerCase()} à {PRATICIEN.ville}.</p>
       <Content />
       <p class="note">{UI[lang].prudence}</p>
       <h2>{srcT}</h2>
-      {d.sources.length ? <ul>{d.sources.map((s) => <li><a href={s.lien} rel="noopener">{s.nom}</a></li>)}</ul> : <Todo t="sources à ajouter" />}
+      {d.sources.length ? <ul>{d.sources.map((s) => <li><a href={s.lien} rel="noopener">{s.nom}</a></li>)}</ul> : null}
     </article>
   </section>
   <Annexes lang={lang} depuis="articles" extra={extra} />

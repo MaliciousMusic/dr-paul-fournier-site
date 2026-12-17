@@ -22,6 +22,7 @@ export const UI = {
     adresser: 'Adresser un patient',
     mentions: 'Mentions légales',
     confidentialite: 'Confidentialité',
+    conditions: 'Conditions d’utilisation',
     accesSoins: "Chacun a droit à l'accès à la prévention et aux soins, sans discrimination.",
     prudence: 'Chaque situation est différente. Seule une consultation permet de savoir ce qui convient, et aucun résultat ne peut être garanti.',
     skip: 'Aller au contenu',
@@ -36,6 +37,7 @@ export const UI = {
     adresser: 'Refer a patient',
     mentions: 'Legal notice',
     confidentialite: 'Privacy',
+    conditions: 'Terms of use',
     accesSoins: 'Everyone has the right to prevention and care, without discrimination.',
     prudence: 'Every situation is different. Only a consultation can tell what is suitable, and no result can be guaranteed.',
     skip: 'Skip to content',
@@ -44,3 +46,6 @@ export const UI = {
     bref: 'In short',
   },
 } as const;
+
+// French typography: a thin unbreakable space before ? ! : ; so a sign never starts a line on its own
+export const fine = (t: string) => t.replace(/ ([?!:;»])/g, '\u00a0$1').replace(/(«) /g, '$1\u00a0');

@@ -1,6 +1,9 @@
 ---
-// The contour lines behind a block, drawn by the browser from public/topo.svg as a repeated pattern.
-// Kept out of CSS on purpose: as a background picture, Lighthouse counted it as the largest thing on the page.
+// The contour lines behind a block, seen from above.
+// Still: drawn by the browser from public/topo.svg as a repeated pattern (no script, or reduced motion).
+// Moving: a canvas redraws the same kind of terrain a few times a second while it slowly rises and shifts,
+// so the lines roll across the block like a swell. Only while the block is on screen.
+// The SVG is kept out of CSS on purpose: as a background picture, Lighthouse counted it as the largest thing on the page.
 import { asset } from '../i18n';
 const { id } = Astro.props as { id: string };
 ---
@@ -8,3 +11,106 @@ const { id } = Astro.props as { id: string };
   <defs><pattern id={`topo-${id}`} width="1200" height="675" patternUnits="userSpaceOnUse"><use href={asset('topo.svg#lignes')} /></pattern></defs>
   <rect width="100%" height="100%" fill={`url(#topo-${id})`} />
 </svg>
+<canvas class="topo-fond topo-anim" data-graine={id} aria-hidden="true"></canvas>
+
+<script>
+  // Same terrain as tools/topo.py: a steady slope plus broad relief, one line every ~10 px.
+  // Animated: the whole terrain rises slowly (lines travel down the slope) and each wave of relief drifts at its own pace.
+  const W = 1200, H = 675, PENTE_X = 72, PENTE_Y = 54;
+  const CASE = 9;          // marching-squares cell, CSS px
+  const IPS = 24;          // frames per second, enough for a slow motion
+  const MONTEE = 0.45;     // levels per second the terrain rises
+  const calme = matchMedia('(prefers-reduced-motion: reduce)');
+
+  type Onde = { a: number; kx: number; ky: number; ph: number; w: number };
+  function terrain(graine: string): Onde[] {
+    let s = [...graine].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 1465) || 1;
+    const alea = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 2 ** 32);
+    const gauss = () => Math.sqrt(-2 * Math.log(alea() + 1e-9)) * Math.cos(2 * Math.PI * alea());
+    const ondes: Onde[] = [];
+    for (let kx = -3; kx <= 3; kx++)
+      for (let ky = -2; ky <= 2; ky++) {
+        if (!kx && !ky) continue;
+        ondes.push({ a: gauss() / (kx * kx + ky * ky) ** 0.75, kx: (2 * Math.PI * kx) / W, ky: (2 * Math.PI * ky) / H, ph: alea() * 2 * Math.PI, w: (alea() - 0.5) * 0.5 });
+      }
+    // relief as steep as the slope on average, like the still pattern: no flat patches, no crowded ones
+    let g = 0, n = 0;
+    for (let x = 0; x < W; x += 40) for (let y = 0; y < H; y += 40) {
+      let gx = 0, gy = 0;
+      for (const o of ondes) { const d = -o.a * Math.sin(o.kx * x + o.ky * y + o.ph); gx += d * o.kx; gy += d * o.ky; }
+      g += gx * gx + gy * gy; n++;
+    }
+    const k = (1.05 * Math.hypot(PENTE_X / W, PENTE_Y / H)) / Math.sqrt(g / n);
+    for (const o of ondes) o.a *= k;
+    return ondes;
+  }
+
+  function anime(toile: HTMLCanvasElement) {
+    const ctx = toile.getContext('2d');
+    if (!ctx) return;
+    const ondes = terrain(toile.dataset.graine || 'topo');
+    // the ink of the page, at a fifth of its strength
+    const encre = `color-mix(in srgb, ${getComputedStyle(toile).getPropertyValue('--encre').trim() || '#1b1916'} 20%, transparent)`;
+    let l = 0, h = 0, nx = 0, ny = 0, z = new Float32Array(0), cx: Float32Array[] = [], sx: Float32Array[] = [], cy: Float32Array[] = [], sy: Float32Array[] = [];
+
+    const taille = () => {
+      const r = toile.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
+      l = r.width; h = r.height;
+      toile.width = Math.round(l * dpr); toile.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      nx = Math.ceil(l / CASE) + 1; ny = Math.ceil(h / CASE) + 1;
+      z = new Float32Array(nx * ny);
+      cx = ondes.map(() => new Float32Array(nx)); sx = ondes.map(() => new Float32Array(nx));
+      cy = ondes.map(() => new Float32Array(ny)); sy = ondes.map(() => new Float32Array(ny));
+      ondes.forEach((o, k) => { for (let j = 0; j < ny; j++) { cy[k][j] = Math.cos(o.ky * j * CASE); sy[k][j] = Math.sin(o.ky * j * CASE); } });
+    };
+
+    const dessine = (t: number) => {
+      // cos(a + b) = cos a cos b - sin a sin b: rows and columns computed once, then only products
+      ondes.forEach((o, k) => { for (let i = 0; i < nx; i++) { const a = o.kx * i * CASE + o.ph + o.w * t; cx[k][i] = Math.cos(a); sx[k][i] = Math.sin(a); } });
+      const montee = MONTEE * t;
+      for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+        let v = (PENTE_X * i * CASE) / W + (PENTE_Y * j * CASE) / H - montee;
+        for (let k = 0; k < ondes.length; k++) v += ondes[k].a * (cx[k][i] * cy[k][j] - sx[k][i] * sy[k][j]);
+        z[j * nx + i] = v;
+      }
+      ctx.clearRect(0, 0, l, h);
+      ctx.beginPath();
+      const seg = (x1: number, y1: number, x2: number, y2: number) => { ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); };
+      for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) {
+        const a = z[j * nx + i], b = z[j * nx + i + 1], c = z[(j + 1) * nx + i + 1], d = z[(j + 1) * nx + i];
+        const lo = Math.ceil(Math.min(a, b, c, d) - 0.5), hi = Math.floor(Math.max(a, b, c, d) - 0.5);
+        const x = i * CASE, y = j * CASE;
+        for (let n = lo; n <= hi; n++) {
+          const v = n + 0.5, p: number[] = [];
+          if ((a > v) !== (b > v)) p.push(x + ((v - a) / (b - a)) * CASE, y);
+          if ((b > v) !== (c > v)) p.push(x + CASE, y + ((v - b) / (c - b)) * CASE);
+          if ((d > v) !== (c > v)) p.push(x + ((v - d) / (c - d)) * CASE, y + CASE);
+          if ((a > v) !== (d > v)) p.push(x, y + ((v - a) / (d - a)) * CASE);
+          if (p.length >= 4) seg(p[0], p[1], p[2], p[3]);
+          if (p.length === 8) seg(p[4], p[5], p[6], p[7]);
+        }
+      }
+      ctx.strokeStyle = encre; ctx.lineWidth = 1; ctx.stroke();
+    };
+
+    let vu = false, id = 0, dernier = 0, t0 = performance.now();
+    const boucle = (now: number) => {
+      id = requestAnimationFrame(boucle);
+      if (now - dernier < 1000 / IPS) return;
+      dernier = now; dessine((now - t0) / 1000);
+    };
+    const marche = () => {
+      cancelAnimationFrame(id);
+      if (vu && !document.hidden && !calme.matches) id = requestAnimationFrame(boucle);
+    };
+    taille(); dessine(0);
+    toile.classList.add('vivant'); // the canvas now holds the lines: the still pattern under it goes
+    new IntersectionObserver(([e]) => { vu = e.isIntersecting; marche(); }).observe(toile);
+    new ResizeObserver(() => { taille(); dessine((performance.now() - t0) / 1000); }).observe(toile);
+    document.addEventListener('visibilitychange', marche);
+    calme.addEventListener('change', marche);
+  }
+
+  if (!calme.matches) document.querySelectorAll<HTMLCanvasElement>('canvas.topo-anim').forEach(anime);
+</script>

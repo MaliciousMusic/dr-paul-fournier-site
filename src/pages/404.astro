@@ -1,0 +1,14 @@
+---
+// Page not found: served by OVH (.htaccess ErrorDocument) and Cloudflare Pages alike.
+import Base from '../layouts/Base.astro';
+import TetePage from '../components/TetePage.astro';
+import { href } from '../i18n';
+---
+<Base lang="fr" titre="Page introuvable | Dr Paul Fournier" description="Cette page n’existe pas ou a changé d’adresse." chemin="404" sansTraduction>
+  <TetePage lang="fr" titre="Page introuvable" chapo="Cette page n’existe pas ou a changé d’adresse. / This page does not exist." />
+  <section class="section"><div class="large actions">
+    <a class="btn btn-plein" href={href('fr')}>Accueil</a>
+    <a class="btn" href={href('fr', 'contact')}>Contact</a>
+    <a class="btn" href={href('en')}>English</a>
+  </div></section>
+</Base>

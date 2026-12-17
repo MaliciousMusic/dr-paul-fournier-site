@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Builds the live site and sends dist/ to the OVH web hosting, over SFTP (lftp mirror: only changed files, removed ones deleted).
+# Nothing secret here: the login comes from the environment or is asked for.
+#   OVH_SFTP_USER=xxxxx OVH_SFTP_HOST=ftp.clusterXXX.hosting.ovh.net ./tools/deploy-ovh.sh
+# Optional: PUBLIC_GOOGLE_VERIFICATION, PUBLIC_BING_VERIFICATION (meta tags; DNS verification is preferred, see DEPLOIEMENT-OVH.md)
+set -euo pipefail
+cd "$(dirname "$0")/.."
+: "${OVH_SFTP_USER:?set OVH_SFTP_USER (OVH manager > Hébergements > FTP-SSH)}"
+: "${OVH_SFTP_HOST:?set OVH_SFTP_HOST, e.g. ftp.cluster0XX.hosting.ovh.net}"
+DOSSIER="${OVH_DOSSIER:-www}"
+
+PUBLIC_LIVE=1 PUBLIC_HOST=ovh SITE_URL=https://drpaulfournier.fr npm run build
+test -f dist/.htaccess && test -f dist/index.html && test -f dist/404.html
+grep -q 'noindex' dist/index.html && { echo "dist is still a draft (noindex): stop"; exit 1; }
+
+command -v lftp >/dev/null || { echo "lftp is needed: sudo apt install lftp"; exit 1; }
+lftp -u "$OVH_SFTP_USER" "sftp://$OVH_SFTP_HOST" -e "
+  set sftp:auto-confirm yes; set net:max-retries 2;
+  mirror --reverse --delete --verbose --parallel=4 --exclude-glob _headers --exclude-glob .DS_Store dist/ $DOSSIER/;
+  bye"
+echo "Deployed. Check: curl -sI https://drpaulfournier.fr | grep -i 'content-security\|strict-transport'"

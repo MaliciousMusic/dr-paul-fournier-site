@@ -1,43 +1,61 @@
 ---
-import Base from '../../layouts/Base.astro';
-import TetePage from '../../components/TetePage.astro';
+import PageLegale, { type Partie } from '../../components/PageLegale.astro';
 import Todo from '../../components/Todo.astro';
-import { DRAFT, PRATICIEN } from '../../config';
+import { DRAFT, HEBERGEUR, HEBERGEURS, PRATICIEN, LIEUX, adresseComplete } from '../../config';
 import { VIDEO_DEMO } from '../../data/medias';
 import { localePaths, type Lang } from '../../i18n';
 export function getStaticPaths() { return localePaths(); }
 const lang = Astro.props.lang as Lang;
-const C = {
+const cab = LIEUX[0];
+const heb = HEBERGEURS[HEBERGEUR];
+const C: { titre: string; desc: string; chapo: string; parties: Partie[] } = {
   fr: {
     titre: 'Mentions légales', desc: 'Mentions légales du site du Dr Paul Fournier.',
-    rows: [
-      ['Éditeur', PRATICIEN.nom], ['Statut et immatriculation', ''], ['Adresse', ''], ['Téléphone et e-mail', ''], ['TVA', ''],
-      ['Directeur de la publication', PRATICIEN.nom], ['Titre professionnel', `${PRATICIEN.titre.fr}, titre délivré en France`],
-      ['Ordre', `${PRATICIEN.ordre.fr}, conseil départemental du Puy-de-Dôme`], ['Règles professionnelles', 'Code de déontologie des chirurgiens-dentistes, articles R.4127-201 et suivants du code de la santé publique'],
-      ['RPPS', PRATICIEN.rpps], ['Hébergeur', 'Cloudflare, Inc., 101 Townsend St, San Francisco, CA 94107, États-Unis'], ['Téléphone de l’hébergeur', ''],
+    chapo: 'Qui édite ce site, à quel titre le praticien exerce, et qui l’héberge.',
+    parties: [
+      { titre: 'Éditeur du site', lignes: [
+        ['Éditeur', `${PRATICIEN.nom}, ${PRATICIEN.titre.fr.toLowerCase()} exerçant à titre libéral`], ['Statut et immatriculation', `${PRATICIEN.statut}, SIRET ${PRATICIEN.siret} (siège)`],
+        ['Adresse professionnelle', adresseComplete(cab)], ['Téléphone', cab.telephone], ['E-mail', PRATICIEN.email], ['Directeur de la publication', PRATICIEN.nom],
+      ] },
+      { titre: 'Exercice professionnel', lignes: [
+        ['Titre professionnel', `${PRATICIEN.titre.fr}, titre délivré en France`], ['Orientation', PRATICIEN.orientation.fr],
+        ['Ordre', `Inscrit au tableau de l’${PRATICIEN.ordre.fr}, conseil départemental du Puy-de-Dôme`], ['RPPS', PRATICIEN.rpps],
+        ['Règles professionnelles', 'Code de déontologie des chirurgiens-dentistes, articles R.4127-201 et suivants du code de la santé publique, consultable sur le site de l’Ordre'],
+      ] },
+      { titre: 'Honoraires et assurance', lignes: [
+        ['Conventionnement', PRATICIEN.convention.fr], ['Diplôme', PRATICIEN.diplome.fr],
+        ['Honoraires', 'Affichés dans la salle d’attente de chaque cabinet. Avant tout traitement prothétique ou implantaire, un devis écrit et détaillé vous est remis.'],
+        ['Responsabilité civile professionnelle', PRATICIEN.assurance],
+        ['Réclamation', 'En cas de différend, vous pouvez saisir le conseil départemental de l’Ordre, qui organise une conciliation.'],
+      ] },
+      { titre: 'Hébergement', lignes: [['Hébergeur', `${heb.nom}, ${heb.adresse.fr}`], ['Téléphone de l’hébergeur', heb.tel]] },
+      { titre: 'Propriété intellectuelle', texte: ['Textes, dessins, logo et vidéos sont protégés par le droit d’auteur. Toute reprise, même partielle, demande un accord écrit.', ...(DRAFT ? [VIDEO_DEMO.credit.fr + ' (Pexels).'] : [])] },
     ],
-    droits: 'Textes, dessins et vidéos sont protégés. Toute reprise demande un accord écrit.',
   },
   en: {
     titre: 'Legal notice', desc: 'Legal notice of Dr Paul Fournier’s website.',
-    rows: [
-      ['Publisher', PRATICIEN.nom], ['Legal form and registration', ''], ['Address', ''], ['Phone and e-mail', ''], ['VAT', ''],
-      ['Publication director', PRATICIEN.nom], ['Professional title', `${PRATICIEN.titre.en}, title awarded in France`],
-      ['Professional body', `${PRATICIEN.ordre.en}, Puy-de-Dôme departmental council`], ['Professional rules', 'French code of ethics for dental surgeons, articles R.4127-201 et seq. of the Public Health Code'],
-      ['RPPS', PRATICIEN.rpps], ['Hosting provider', 'Cloudflare, Inc., 101 Townsend St, San Francisco, CA 94107, USA'], ['Hosting provider phone', ''],
+    chapo: 'Who publishes this site, under which title the practitioner works, and who hosts it.',
+    parties: [
+      { titre: 'Publisher', lignes: [
+        ['Publisher', `${PRATICIEN.nom}, ${PRATICIEN.titre.en.toLowerCase()} in private practice`], ['Legal form and registration', `Sole practitioner (entrepreneur individuel), SIREN 752 893 107, SIRET ${PRATICIEN.siret} (head office)`],
+        ['Practice address', adresseComplete(cab)], ['Phone', cab.telephone], ['E-mail', PRATICIEN.email], ['Publication director', PRATICIEN.nom],
+      ] },
+      { titre: 'Professional practice', lignes: [
+        ['Professional title', `${PRATICIEN.titre.en}, title awarded in France`], ['Practice focus', PRATICIEN.orientation.en],
+        ['Professional body', `Registered with the ${PRATICIEN.ordre.en}, Puy-de-Dôme departmental council`], ['RPPS', PRATICIEN.rpps],
+        ['Professional rules', 'French code of ethics for dental surgeons, articles R.4127-201 et seq. of the Public Health Code, available on the Order’s website'],
+      ] },
+      { titre: 'Fees and insurance', lignes: [
+        ['Health insurance', PRATICIEN.convention.en], ['Degree', PRATICIEN.diplome.en],
+        ['Fees', 'Displayed in the waiting room of each practice. Before any prosthetic or implant treatment, you receive a detailed written estimate.'],
+        ['Professional liability', PRATICIEN.assurance],
+        ['Complaints', 'In case of disagreement, you can refer the matter to the departmental council of the Order, which arranges a conciliation.'],
+      ] },
+      { titre: 'Hosting', lignes: [['Hosting provider', `${heb.nom}, ${heb.adresse.en}`], ['Hosting provider phone', heb.tel]] },
+      { titre: 'Intellectual property', texte: ['Texts, drawings, logo and videos are protected by copyright. Any reuse, even partial, requires written consent.', ...(DRAFT ? [VIDEO_DEMO.credit.en + ' (Pexels).'] : [])] },
     ],
-    droits: 'Texts, drawings and videos are protected. Any reuse requires written consent.',
   },
 }[lang];
 ---
-<Base lang={lang} titre={`${C.titre} | ${PRATICIEN.nom}`} description={C.desc} chemin="mentions-legales">
-  <TetePage lang={lang} titre={C.titre} />
-  <section class="section">
-    <div class="large etroit">
-      <table class="tableau"><tbody>{C.rows.map(([a, b]) => <tr><th scope="row">{a}</th><td>{b || <Todo />}</td></tr>)}</tbody></table>
-      <p class="note" style="margin-top:18px">{C.droits}</p>
-      {DRAFT && <p class="note">{VIDEO_DEMO.credit[lang]} <a href={VIDEO_DEMO.source} rel="noopener">Pexels</a></p>}
-      <Todo t="à faire relire : conseil départemental et hébergeur à confirmer" />
-    </div>
-  </section>
-</Base>
+<PageLegale lang={lang} titre={C.titre} description={C.desc} chemin="mentions-legales" chapo={C.chapo} parties={C.parties} />
+<Todo t="à faire relire : conseil départemental, conventionnement, assurance, statut et e-mail à donner" />

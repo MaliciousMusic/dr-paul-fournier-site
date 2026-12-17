@@ -3,8 +3,8 @@ import Base from '../../../layouts/Base.astro';
 import TetePage from '../../../components/TetePage.astro';
 import Annexes from '../../../components/Annexes.astro';
 import VideoSlot from '../../../components/VideoSlot.astro';
-import Todo from '../../../components/Todo.astro';
 import { PRATIQUES } from '../../../data/pratiques';
+import { APERCU, CONTENU } from '../../../data/pratiques-contenu';
 import { PRATICIEN } from '../../../config';
 import { fil, idPersonne } from '../../../seo';
 import { UI, href, localePaths, type Lang } from '../../../i18n';
@@ -16,11 +16,16 @@ export function getStaticPaths() {
 }
 const { lang, p } = Astro.props as { lang: Lang; p: (typeof PRATIQUES)[number] };
 const t = UI[lang];
+const k = CONTENU[p.slug];
+const faq = k?.faq ?? [];
+const ap = APERCU[p.slug];
+const du = ap?.duree;
+const unite = (d: number) => (du ? (d === 1 ? du.unite[lang].replace(/s$/, '') : du.unite[lang]) : ''); // 1 semaine, 2 semaines
 const site = Astro.site!;
 const v = PRATICIEN.ville;
 const C = {
-  fr: { a: 'à', pourQui: 'Pour qui ?', etapes: 'Comment ça se passe', questions: 'Les questions qu’on nous pose', valider: 'à rédiger avec Paul', q: 'trois à cinq questions', parent: 'Pratiques', par: 'Dr Paul Fournier, chirurgien-dentiste' },
-  en: { a: 'in', pourQui: 'Who is it for?', etapes: 'How it works', questions: 'Frequently asked questions', valider: 'to write with Paul', q: 'three to five questions', parent: 'Treatments', par: 'Dr Paul Fournier, dental surgeon' },
+  fr: { a: 'à', pourQui: 'Pour qui ?', etapes: 'Comment ça se passe', questions: 'Les questions qu’on nous pose', apercu: 'En un coup d’œil', duree: 'Combien de temps, en tout', echelle: 'Durées indicatives', valider: 'à rédiger avec Paul', q: 'trois à cinq questions', parent: 'Pratiques', par: 'Dr Paul Fournier, chirurgien-dentiste' },
+  en: { a: 'in', pourQui: 'Who is it for?', etapes: 'How it works', questions: 'Frequently asked questions', apercu: 'At a glance', duree: 'How long, from start to finish', echelle: 'Typical durations', valider: 'to write with Paul', q: 'three to five questions', parent: 'Treatments', par: 'Dr Paul Fournier, dental surgeon' },
 }[lang];
 const titreSeo = `${p.seo[lang]} ${C.a} ${v} | Dr Fournier`;
 const description = `${p.court[lang]} ${C.par} ${C.a} ${v}.`;
@@ -35,26 +40,50 @@ const ld: object[] = [
   },
   fil(site, lang, [{ nom: t.accueil, chemin: '' }, { nom: C.parent, chemin: 'pratiques' }, { nom: p.titre[lang], chemin }]),
 ];
-if (p.faq.length) ld.push({ '@type': 'FAQPage', mainEntity: p.faq.map((f) => ({ '@type': 'Question', name: f.q[lang], acceptedAnswer: { '@type': 'Answer', text: f.r[lang] } })) });
+if (faq.length) ld.push({ '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q[lang], acceptedAnswer: { '@type': 'Answer', text: f.r[lang] } })) });
 ---
 <Base lang={lang} titre={titreSeo} description={description} chemin={chemin} ld={ld}>
   <TetePage lang={lang} titre={p.titre[lang]} sur={v} parent={{ nom: C.parent, chemin: 'pratiques' }} />
   <section class="section">
     <div class="large split">
       <div>
-        <p class="bref"><strong>{t.bref} :</strong> {p.court[lang]} <Todo t="à valider" /></p>
-        <div class="bloc"><h2>{C.pourQui}</h2><p><Todo t={C.valider} /></p></div>
-        <div class="bloc"><h2>{C.etapes}</h2><p><Todo t={C.valider} /></p></div>
-        <div class="bloc faq">
-          <h2>{C.questions}</h2>
-          {p.faq.length
-            ? p.faq.map((f) => <details><summary>{f.q[lang]}</summary><p>{f.r[lang]}</p></details>)
-            : <p><Todo t={C.q} /></p>}
-        </div>
-        <p class="note" style="margin-top:14px">{t.prudence}</p>
+        <p class="bref"><strong>{t.bref} :</strong> {p.court[lang]}</p>
+        {ap && <div class="faits" role="list" aria-label={C.apercu}>
+          {ap.faits.map((f) => <div class="fait" role="listitem"><span class="fait-l">{f.l[lang]}</span><span class="fait-v">{f.v[lang]}</span></div>)}
+        </div>}
       </div>
       <VideoSlot video={video} lang={lang} />
     </div>
   </section>
+  {k && <section class="section section-serre">
+    <div class="large duo">
+      <div class="boite"><h2>{C.pourQui}</h2><p>{k.pourQui[lang]}</p></div>
+      {du && <figure class="boite duree">
+        <h2>{C.duree}</h2>
+        <p class="duree-total">{du.total[lang]}</p>
+        {/* the bar chart: one segment per phase, as long as the phase lasts */}
+        <div class="duree-barre" role="img" aria-label={du.phases.map((x) => `${x.n[lang]} ${x.d} ${unite(x.d)}`).join(', ')}>
+          {du.phases.map((x, i) => <span class={`duree-seg duree-seg-${i % 4}`} style={`flex-grow:${x.d}`}></span>)}
+        </div>
+        <ol class="duree-legende">
+          {du.phases.map((x, i) => <li><i class={`duree-seg duree-seg-${i % 4}`} aria-hidden="true"></i><span>{x.n[lang]}</span><b>{x.d} {unite(x.d)}</b></li>)}
+        </ol>
+        <figcaption class="note">{C.echelle}. {t.prudence}</figcaption>
+      </figure>}
+    </div>
+  </section>}
+  {k && <section class="section section-serre">
+    <div class="large">
+      <h2>{C.etapes}</h2>
+      <ol class="parcours-etapes" style={`--n:${k.etapes.length}`}>{k.etapes.map((e, i) => <li class="boite"><span class="etape-n">{String(i + 1).padStart(2, '0')}</span><p>{e[lang]}</p></li>)}</ol>
+    </div>
+  </section>}
+  {faq.length > 0 && <section class="section section-serre">
+    <div class="large faq">
+      <h2>{C.questions}</h2>
+      <div class="faq-grille">{faq.map((f) => <details class="boite"><summary>{f.q[lang]}</summary><p>{f.r[lang]}</p></details>)}</div>
+      {!du && <p class="note boite-info">{t.prudence}</p>}
+    </div>
+  </section>}
   <Annexes lang={lang} extra={liees} />
 </Base>
