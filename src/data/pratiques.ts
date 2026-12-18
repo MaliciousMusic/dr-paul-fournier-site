@@ -21,7 +21,18 @@ export const PRATIQUES = [
       fr: 'Quand l’os manque pour poser un implant, il est parfois possible de le reconstruire.',
       en: 'When there is not enough bone for an implant, it can sometimes be rebuilt.',
     },
-    liees: ['implants', 'reconstruction-complete', 'impression-3d'],
+    liees: ['implants', 'implants-sous-perioste', 'reconstruction-complete'],
+    faq: [],
+  },
+  {
+    slug: 'implants-sous-perioste',
+    titre: { fr: 'Les implants sous-périostés', en: 'Subperiosteal implants' },
+    seo: { fr: 'Implants sous-périostés sur mesure', en: 'Custom subperiosteal implants' },
+    court: {
+      fr: 'Quand il n’y a plus d’os et que les greffes ne sont pas possibles : des implants sur mesure, fabriqués pour vous.',
+      en: 'When there is no bone left and grafts are not possible: custom implants, made for you.',
+    },
+    liees: ['regeneration-osseuse', 'reconstruction-complete', 'anesthesie-generale'],
     faq: [],
   },
   {

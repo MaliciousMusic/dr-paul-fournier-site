@@ -20,12 +20,12 @@ const k = CONTENU[p.slug];
 const faq = k?.faq ?? [];
 const ap = APERCU[p.slug];
 const du = ap?.duree;
-const unite = (d: number) => (du ? (d === 1 ? du.unite[lang].replace(/s$/, '') : du.unite[lang]) : ''); // 1 semaine, 2 semaines
+const unite = (d?: number) => (du ? (d === 1 ? du.unite[lang].replace(/s$/, '') : du.unite[lang]) : ''); // 1 semaine, 2 semaines
 const site = Astro.site!;
 const v = PRATICIEN.ville;
 const C = {
-  fr: { a: 'à', pourQui: 'Pour qui ?', etapes: 'Comment ça se passe', questions: 'Les questions qu’on nous pose', apercu: 'En un coup d’œil', duree: 'Combien de temps, en tout', echelle: 'Durées indicatives', valider: 'à rédiger avec Paul', q: 'trois à cinq questions', parent: 'Pratiques', par: 'Dr Paul Fournier, chirurgien-dentiste' },
-  en: { a: 'in', pourQui: 'Who is it for?', etapes: 'How it works', questions: 'Frequently asked questions', apercu: 'At a glance', duree: 'How long, from start to finish', echelle: 'Typical durations', valider: 'to write with Paul', q: 'three to five questions', parent: 'Treatments', par: 'Dr Paul Fournier, dental surgeon' },
+  fr: { a: 'à', pourQui: 'Pour qui ?', etapes: 'Comment ça se passe', questions: 'Les questions qu’on nous pose', apercu: 'En un coup d’œil', duree: 'Combien de temps, en tout', echelle: 'Durées indicatives', valider: 'à rédiger avec Paul', q: 'trois à cinq questions', parent: 'Nos actes', par: 'Dr Paul Fournier, chirurgien-dentiste' },
+  en: { a: 'in', pourQui: 'Who is it for?', etapes: 'How it works', questions: 'Frequently asked questions', apercu: 'At a glance', duree: 'How long, from start to finish', echelle: 'Typical durations', valider: 'to write with Paul', q: 'three to five questions', parent: 'Our treatments', par: 'Dr Paul Fournier, dental surgeon' },
 }[lang];
 // Google shows about 60 characters: the longest form that fits, the place before the name
 const titreSeo = [`${p.seo[lang]} ${C.a} ${v} | Dr Fournier`, `${p.seo[lang]}, ${v} | Dr Fournier`, `${p.seo[lang]} ${C.a} ${v}`, `${p.seo[lang]}, ${v}`].find((t) => t.length <= 60) ?? p.seo[lang];
@@ -69,11 +69,12 @@ if (faq.length) ld.push({ '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@ty
         <h2>{C.duree}</h2>
         <p class="duree-total">{du.total[lang]}</p>
         {/* the bar chart: one segment per phase, as long as the phase lasts */}
-        <div class="duree-barre" role="img" aria-label={du.phases.map((x) => `${x.n[lang]} ${x.d} ${unite(x.d)}`).join(', ')}>
-          {du.phases.map((x, i) => <span class={`duree-seg duree-seg-${i % 4}`} style={`flex-grow:${x.d}`}></span>)}
+        <div class="duree-barre" role="img" aria-label={du.phases.map((x) => (x.d ? `${x.n[lang]} ${x.d} ${unite(x.d)}` : x.n[lang])).join(', ')}>
+          {/* an assessment has no stated length: it keeps its colour in the legend but takes no room in the bar */}
+          {du.phases.map((x, i) => x.d ? <span class={`duree-seg duree-seg-${i % 4}`} style={`flex-grow:${x.d}`}></span> : null)}
         </div>
         <ol class="duree-legende">
-          {du.phases.map((x, i) => <li><i class={`duree-seg duree-seg-${i % 4}`} aria-hidden="true"></i><span>{x.n[lang]}</span><b>{x.d} {unite(x.d)}</b></li>)}
+          {du.phases.map((x, i) => <li><i class={`duree-seg duree-seg-${i % 4}`} aria-hidden="true"></i><span>{x.n[lang]}</span>{x.d ? <b>{x.d} {unite(x.d)}</b> : <b></b>}</li>)}
         </ol>
         <figcaption class="note">{C.echelle}. {t.prudence}</figcaption>
       </figure>}

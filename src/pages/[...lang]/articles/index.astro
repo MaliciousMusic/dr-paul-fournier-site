@@ -7,7 +7,8 @@ import { DRAFT, PRATICIEN } from '../../../config';
 import { PRESSE } from '../../../data/presse';
 import { fil, idPersonne } from '../../../seo';
 import { UI, href, localePaths, type Lang } from '../../../i18n';
-export function getStaticPaths() { return localePaths(); }
+import { ARTICLES_EN_LIGNE } from '../../../data/categories';
+export function getStaticPaths() { return ARTICLES_EN_LIGNE ? localePaths() : []; } // off until complete
 const lang = Astro.props.lang as Lang;
 const site = Astro.site!;
 const C = {

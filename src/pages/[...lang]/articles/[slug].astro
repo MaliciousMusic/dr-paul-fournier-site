@@ -8,7 +8,9 @@ import { PRATIQUES } from '../../../data/pratiques';
 import { fil, idPersonne } from '../../../seo';
 import { UI, asset, type Lang } from '../../../i18n';
 
+import { ARTICLES_EN_LIGNE } from '../../../data/categories';
 export async function getStaticPaths() {
+  if (!ARTICLES_EN_LIGNE) return []; // off until complete
   const all = await getCollection('articles');
   return all
     .filter((a) => DRAFT || !a.data.brouillon)

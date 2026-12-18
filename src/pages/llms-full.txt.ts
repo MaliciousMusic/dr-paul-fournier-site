@@ -5,13 +5,14 @@ import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
 import { LIEUX, PRATICIEN, adresseComplete } from '../config';
 import { PRATIQUES } from '../data/pratiques';
+import { ARTICLES_EN_LIGNE } from '../data/categories';
 import { APERCU, CONTENU } from '../data/pratiques-contenu';
 import { EVENEMENTS } from '../data/evenements';
 import { href } from '../i18n';
 
 export const GET: APIRoute = async ({ site }) => {
   const url = (chemin = '') => new URL(href('fr', chemin), site).href;
-  const articles = (await getCollection('articles')).filter((a) => a.data.langue === 'fr' && !a.data.brouillon);
+  const articles = ARTICLES_EN_LIGNE ? (await getCollection('articles')).filter((a) => a.data.langue === 'fr' && !a.data.brouillon) : [];
   const l: string[] = [
     `# ${PRATICIEN.nom}, chirurgien-dentiste à ${PRATICIEN.ville} et Brioude : texte intégral du site`,
     '',

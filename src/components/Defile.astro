@@ -6,7 +6,7 @@
 import { PRATIQUES } from '../data/pratiques';
 import { href, type Lang } from '../i18n';
 const { lang } = Astro.props as { lang: Lang };
-const nom = lang === 'fr' ? 'Pratiques du Dr Paul Fournier' : 'Treatments by Dr Paul Fournier';
+const nom = lang === 'fr' ? 'Les actes du Dr Paul Fournier' : 'Treatments by Dr Paul Fournier';
 ---
 <nav id="defile" class="defile" style={`--n:${PRATIQUES.length}`} aria-label={nom}>
   <div class="defile-piste">

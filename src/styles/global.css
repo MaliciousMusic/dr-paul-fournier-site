@@ -598,3 +598,8 @@ html::-webkit-scrollbar, body::-webkit-scrollbar, *::-webkit-scrollbar { display
 .fond-broll .fond-video { inset: 0; background: var(--fond); }
 .fond-broll video, .fond-broll .fond-affiche { object-position: 50% 50%; mix-blend-mode: multiply; }
 .fond-broll .fond-affiche.passe { opacity: 0; }
+
+/* Landing: the video fills the whole screen; only the header and its two calls to action sit on it */
+.accueil:has(.fond-broll), .accueil:has(#video-intro) { height: 100svh; min-height: 0; }
+/* an odd number of key facts: the last one takes the whole row, no empty cell */
+.faits > .fait:last-child:nth-child(odd) { grid-column: 1 / -1; }
