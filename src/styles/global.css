@@ -644,3 +644,5 @@ html::-webkit-scrollbar, body::-webkit-scrollbar, *::-webkit-scrollbar { display
 :root { --defile-h: 63px; }
 @media (max-width: 680px) { :root { --defile-h: 59px; } }
 .accueil:has(.fond-broll), .accueil:has(#video-intro) { height: calc(100svh - var(--defile-h)); }
+/* Home: the treatments band already ends on a ruler, so the footer's own ruler would double it */
+body:has(#defile) .pied > .regle { display: none; }
