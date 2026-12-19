@@ -618,7 +618,21 @@ html::-webkit-scrollbar, body::-webkit-scrollbar, *::-webkit-scrollbar { display
 .large :is(.bento, .lieux, .annexes-grille, .equipe) { padding-inline: 0; }
 
 /* Home, while the film is being made: Paul's photo fills the screen, greys melting into the page's warm white like the b-roll did */
-.fond-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 45% 50%; mix-blend-mode: multiply; }
-/* over the dark photo the see-through header would hide the logo and the menu: it keeps its usual background */
-body:has(.fond-photo) .tete-claire:not(.deroule) { background: var(--fond); }
-body:has(.fond-photo) .tete-claire:not(.deroule) > .topo-fond { display: block; }
+.fond-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 45% 50%; mix-blend-mode: multiply; border-radius: 0; corner-shape: initial; } /* edge to edge, square corners */
+/* The header never carries the contour lines. On the home page it stays see-through over the photo, also once scrolled
+   and when it comes back on scroll up: only the name, the menu and the two calls sit on the picture */
+.tete-claire, .tete-claire.deroule { background: transparent; border-bottom-color: transparent; }
+
+/* Home header over the photo: name, menu and the two calls in white, blended by difference. Each pixel shows the opposite
+   of what lies under it (light on the dark parts, dark on the light parts, greys in between): always black to white.
+   Off while the phone menu is open, so its panel keeps its own colours. */
+.tete-claire:not(:has(details[open])) { mix-blend-mode: difference; --contre: #fff; }
+.tete-claire:not(:has(details[open])) :is(.marque, .nav a, .burger) { color: var(--contre); }
+.tete-claire:not(:has(details[open])) .logo g { fill: var(--contre); stroke: #000; }
+.tete-claire:not(:has(details[open])) .burger { background: transparent; border-color: var(--contre); }
+.tete-claire:not(:has(details[open])) .sous-tete .btn,
+.tete-claire:not(:has(details[open])) .sous-tete .btn + .btn { background: transparent; color: var(--contre); border-color: var(--contre); }
+.tete-claire:not(:has(details[open])) .sous-tete .btn:hover,
+.tete-claire:not(:has(details[open])) .sous-tete .btn:focus-visible { background: var(--contre); color: #000; }
+/* portrait screens: frame on the left surgeon and the window, so the bright lamp is not behind the header */
+@media (max-aspect-ratio: 1/1) { .fond-photo img { object-position: 22% 50%; } }

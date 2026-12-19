@@ -7,7 +7,6 @@ import { grapheBase } from '../seo';
 import police from '@fontsource-variable/oswald/files/oswald-latin-wght-normal.woff2?url';
 import texte from '@fontsource-variable/jost/files/jost-latin-wght-normal.woff2?url';
 import Logo from '../components/Logo.astro';
-import Topo from '../components/Topo.astro';
 import topoJs from '../scripts/topo.js?raw';
 import mouvementJs from '../scripts/mouvement.js?raw';
 
@@ -119,8 +118,7 @@ const MOTS = {
   </head>
   <body>
     <a class="saut" href="#contenu">{t.skip}</a>
-    <header class:list={["tete topo", { "tete-claire": ouverture }]}> {/* home: see-through over the dot cloud until the page scrolls */}
-      <Topo id="tete" /> {/* the contour lines run behind the whole header, the two calls included */}
+    <header class:list={["tete", { "tete-claire": ouverture }]}> {/* never any contour lines; on the home page see-through over the photo, scrolled or not */}
       <div class="tete-haut">
         <div class="tete-in">
           <a class="marque" href={href(lang)}><Logo /><span class="marque-nom">{PRATICIEN.nom}<small class="marque-titre">{PRATICIEN.titre[lang]}</small></span></a>
