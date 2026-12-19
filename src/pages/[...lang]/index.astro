@@ -2,7 +2,7 @@
 // The landing: the video (meanwhile Paul's photo) on the whole screen, with only the header and its two calls to action. The team has its own page.
 import Base from '../../layouts/Base.astro';
 import VideoFond from '../../components/VideoFond.astro';
-import OuvertureImplant from '../../components/OuvertureImplant.astro';
+import OuvertureSceau from '../../components/OuvertureSceau.astro';
 import Defile from '../../components/Defile.astro';
 import { DRAFT, PRATICIEN } from '../../config';
 import { PHOTO_ACCUEIL, VIDEOS } from '../../data/medias';
@@ -32,7 +32,7 @@ const photoSet = `${asset(PHOTO_ACCUEIL.petit)} 800w, ${asset(PHOTO_ACCUEIL.src)
 const ld = [{ '@type': 'WebPage', '@id': new URL(href(lang), Astro.site).href, name: C.titre, about: { '@id': `${new URL('/', Astro.site).href}#paul-fournier` }, inLanguage: lang }];
 ---
 <Base lang={lang} titre={C.titre} description={C.desc} ld={ld} ouverture affiche={film ? asset(film.poster) : asset(PHOTO_ACCUEIL.src)} afficheSrcset={film ? undefined : photoSet}>
-  <OuvertureImplant lang={lang} />
+  <OuvertureSceau lang={lang} />
   <section class="accueil">
     <h1 class="accueil-nom">{C.h1}</h1>
     {film

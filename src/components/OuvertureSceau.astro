@@ -1,0 +1,189 @@
+---
+// Opening, first visit only: Paul's seal draws itself and settles.
+// The rings are swept as with a compass, the outer band turns into place while each letter is inked,
+// the black field opens from the centre, the rope border runs round it, then the engraving is cut in white:
+// the Puy, the implant, the oak and the gentian, last the paraglider. A ripple, and the screen splits to reveal the site.
+// The seal is the vector trace of the validated logo (public/logo/sceau-paul-fournier.svg), fetched only when the opening plays.
+// Without JavaScript or with reduced motion, none of this exists and the page shows normally.
+import { asset, type Lang } from '../i18n';
+const { lang } = Astro.props as { lang: Lang };
+const passer = lang === 'fr' ? 'Passer' : 'Skip';
+const src = asset('logo/sceau-paul-fournier.svg');
+---
+<div id="ouverture" class="sc" aria-hidden="true" data-src={src}>
+  <div class="sc-volet sc-haut"></div>
+  <div class="sc-volet sc-bas"></div>
+  <div class="sc-scene"></div>
+  <span class="sc-passer">{passer}</span>
+</div>
+
+<script is:inline>
+  (function () {
+    var racine = document.documentElement, o = document.getElementById('ouverture');
+    if (!o) return;
+    if (!racine.classList.contains('splash')) { o.remove(); return; }
+
+    // Timeline, in seconds
+    var T = { ouvre: 4.25, descend: 4.4, nom: 4.85, fin: 5.15 };
+    var ns = 'http://www.w3.org/2000/svg', fini = false, minuterie = [];
+
+    function fin() {
+      if (fini) return;
+      fini = true;
+      minuterie.forEach(clearTimeout);
+      racine.classList.remove('splash', 'splash-descend', 'splash-nom');
+      o.remove();
+    }
+    function plus(t, f) { minuterie.push(setTimeout(f, t * 1000)); }
+    function vibre(motif) {
+      if (navigator.vibrate && navigator.userActivation && navigator.userActivation.hasBeenActive) navigator.vibrate(motif);
+    }
+
+    // Each shape of a group is inked in turn over a window of time: its outline is drawn, then it fills.
+    function trace(groupe, debut, fenetre, duree) {
+      var p = groupe.querySelectorAll('path'), n = p.length;
+      p.forEach(function (e, i) {
+        e.setAttribute('pathLength', '1');
+        e.setAttribute('class', 't');
+        e.style.setProperty('--d', (debut + fenetre * Math.pow(i / Math.max(1, n - 1), 0.85)).toFixed(3) + 's');
+        e.style.setProperty('--t', duree + 's');
+      });
+    }
+    // A plain wrapper, so a mask or a movement applies on screen terms and not in the traced shapes' own coordinates
+    function enveloppe(groupe) {
+      var w = document.createElementNS(ns, 'g');
+      groupe.parentNode.insertBefore(w, groupe);
+      w.appendChild(groupe);
+      return w;
+    }
+    // A circle in a mask, run round like a compass: what it passes over appears
+    function compas(svg, groupe, r, largeur, debut, duree, sens) {
+      var id = 'sc-m-' + groupe.id, m = document.createElementNS(ns, 'mask'), c = document.createElementNS(ns, 'circle');
+      m.setAttribute('id', id);
+      m.setAttribute('maskUnits', 'userSpaceOnUse');
+      c.setAttribute('cx', '511.5'); c.setAttribute('cy', '512.5'); c.setAttribute('r', r);
+      c.setAttribute('fill', 'none'); c.setAttribute('stroke', '#fff'); c.setAttribute('stroke-width', largeur);
+      c.setAttribute('pathLength', '1');
+      c.setAttribute('class', 'sc-compas');
+      c.setAttribute('transform', 'rotate(-90 511.5 512.5)' + (sens < 0 ? ' scale(1 -1) translate(0 -1025)' : ''));
+      c.style.setProperty('--d', debut + 's');
+      c.style.setProperty('--t', duree + 's');
+      m.appendChild(c);
+      svg.querySelector('defs').appendChild(m);
+      enveloppe(groupe).setAttribute('mask', 'url(#' + id + ')');
+    }
+
+    function monte(texte) {
+      if (fini) return;
+      var scene = o.querySelector('.sc-scene');
+      scene.innerHTML = texte;
+      var svg = scene.querySelector('svg');
+      if (!svg) return fin();
+      svg.removeAttribute('role'); svg.removeAttribute('aria-label');
+      var t = svg.querySelector('title'); if (t) t.remove();
+      svg.setAttribute('class', 'sc-sceau');
+      svg.insertBefore(document.createElementNS(ns, 'defs'), svg.firstChild);
+      var g = function (id) { return svg.getElementById ? svg.getElementById(id) : svg.querySelector('#' + id); };
+
+      // the outer band (rings and letters) turns into place as one piece
+      var bande = document.createElementNS(ns, 'g');
+      bande.setAttribute('class', 'sc-bande');
+      svg.insertBefore(bande, g('champ'));
+      ['anneaux', 'haut', 'bas'].forEach(function (id) { bande.appendChild(g(id)); });
+      // the field and its engraving open from the centre
+      var coeur = document.createElementNS(ns, 'g');
+      coeur.setAttribute('class', 'sc-coeur');
+      svg.appendChild(coeur);
+      ['champ', 'corde', 'monts', 'implant', 'chene', 'gentiane', 'parapente'].forEach(function (id) { coeur.appendChild(g(id)); });
+      g('champ').setAttribute('class', 'sc-champ');
+
+      compas(svg, g('anneaux'), 455, 40, 0.05, 1.25, 1);
+      trace(g('haut'), 0.3, 0.95, 0.6);
+      trace(g('bas'), 0.55, 0.95, 0.6);
+      compas(svg, g('corde'), 345, 26, 1.05, 1.0, -1);
+      trace(g('monts'), 1.2, 0.95, 0.55);
+      trace(g('implant'), 1.45, 0.95, 0.55);
+      trace(g('chene'), 1.65, 1.0, 0.55);
+      trace(g('gentiane'), 1.65, 1.05, 0.55);
+      trace(g('parapente'), 2.75, 0.1, 0.5);
+      enveloppe(g('parapente')).setAttribute('class', 'sc-vol');
+
+      // the ripple when the seal is complete
+      var onde = document.createElementNS(ns, 'circle');
+      onde.setAttribute('cx', '511.5'); onde.setAttribute('cy', '512.5'); onde.setAttribute('r', '470');
+      onde.setAttribute('class', 'sc-onde');
+      svg.appendChild(onde);
+
+      requestAnimationFrame(function () {
+        o.classList.add('joue');
+        plus(3.35, function () { vibre(12); });
+        plus(T.ouvre, function () { o.classList.add('ouvre'); vibre([6, 40, 14]); var v = document.getElementById('video-intro'); if (v) v.currentTime = 0; });
+        plus(T.descend, function () { racine.classList.add('splash-descend'); });
+        plus(T.nom, function () { racine.classList.add('splash-nom'); });
+        plus(T.fin, fin);
+      });
+    }
+
+    // The seal is fetched now; if it is slow to come, there is no opening rather than a long wait
+    var trop = setTimeout(fin, 1800);
+    fetch(o.dataset.src).then(function (r) { return r.ok ? r.text() : Promise.reject(); })
+      .then(function (texte) { clearTimeout(trop); monte(texte); }, fin);
+
+    o.addEventListener('click', function () { if (window.haptique) haptique(10); fin(); });
+    addEventListener('keydown', fin, { once: true });
+  })();
+</script>
+
+<style is:global>
+  .sc { display: none; }
+  html.splash { overflow: hidden; }
+  html.splash .sc { display: grid; place-items: center; position: fixed; inset: 0; z-index: 25; cursor: pointer; overflow: hidden; }
+  .sc-volet { position: absolute; left: 0; right: 0; height: calc(50% + 1px); background: var(--fond); transition: transform 0.7s cubic-bezier(0.76, 0, 0.24, 1); }
+  .sc-haut { top: 0; }
+  .sc-bas { bottom: 0; }
+  .sc.ouvre .sc-haut { transform: translateY(-101%); }
+  .sc.ouvre .sc-bas { transform: translateY(101%); }
+  .sc-scene { position: relative; display: grid; place-items: center; transition: transform 0.7s cubic-bezier(0.7, 0, 0.84, 0), opacity 0.45s ease-in; }
+  .sc.ouvre .sc-scene { transform: scale(0.86); opacity: 0; }
+  .sc-sceau { display: block; width: min(76svh, 86vw); height: auto; overflow: visible; }
+
+  /* ink and paper are the site's own */
+  .sc-sceau #anneaux, .sc-sceau #haut, .sc-sceau #bas, .sc-sceau .sc-champ { fill: var(--encre); }
+  .sc-sceau #haut, .sc-sceau #bas { stroke: var(--encre); }
+  .sc-sceau .sc-coeur g { fill: var(--fond); stroke: var(--fond); }
+  .sc-sceau .t { stroke-width: 9; stroke-dasharray: 1 1; stroke-dashoffset: 1; fill-opacity: 0; stroke-opacity: 1; }
+  .sc.joue .sc-sceau .t { animation: sc-trace var(--t) cubic-bezier(0.45, 0, 0.2, 1) var(--d) both; }
+  @keyframes sc-trace {
+    0% { stroke-dashoffset: 1; fill-opacity: 0; stroke-opacity: 1; }
+    55% { fill-opacity: 0; }
+    65% { stroke-dashoffset: 0; stroke-opacity: 1; }
+    100% { stroke-dashoffset: 0; fill-opacity: 1; stroke-opacity: 0; }
+  }
+  .sc-compas { stroke-dasharray: 1 1; stroke-dashoffset: 1; }
+  .sc.joue .sc-compas { animation: sc-compas var(--t) cubic-bezier(0.65, 0, 0.35, 1) var(--d) both; }
+  @keyframes sc-compas { to { stroke-dashoffset: 0; } }
+
+  /* the band turns into place, the field opens from the centre */
+  .sc-bande, .sc-coeur, .sc-champ, .sc-vol { transform-box: view-box; transform-origin: 511.5px 512.5px; }
+  .sc.joue .sc-bande { animation: sc-bande 2.6s cubic-bezier(0.16, 1, 0.3, 1) both; }
+  @keyframes sc-bande { from { transform: rotate(-38deg) scale(0.94); } }
+  .sc.joue .sc-champ { animation: sc-champ 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.6s both; }
+  @keyframes sc-champ { from { transform: scale(0); } }
+  .sc.joue .sc-vol { transform-box: fill-box; transform-origin: center; animation: sc-vol 1.4s cubic-bezier(0.16, 1, 0.3, 1) 2.7s both; }
+  @keyframes sc-vol { from { transform: translate(-26px, 14px); } }
+
+  /* the seal set: a ring of ink runs out and fades */
+  .sc-onde { fill: none; stroke: var(--encre); stroke-width: 2; opacity: 0; transform-box: view-box; transform-origin: 511.5px 512.5px; }
+  .sc.joue .sc-onde { animation: sc-onde 1.1s cubic-bezier(0.16, 1, 0.3, 1) 3.3s forwards; }
+  @keyframes sc-onde { from { opacity: 0.55; transform: scale(1); } to { opacity: 0; transform: scale(1.16); } }
+  .sc.joue .sc-sceau { animation: sc-pose 0.5s cubic-bezier(0.3, 0, 0.2, 1) 3.22s; }
+  @keyframes sc-pose { 40% { transform: scale(0.985); } }
+
+  .sc-passer { position: absolute; right: 16px; bottom: 12px; color: color-mix(in srgb, var(--encre) 80%, transparent); font-size: 0.82rem; transition: opacity 0.2s; }
+  .sc.ouvre .sc-passer { opacity: 0; }
+  /* the header eases down */
+  html.splash .tete { transform: translateY(-100%); }
+  html.splash-descend .tete { transform: none; transition: transform 0.7s cubic-bezier(0.16, 0.84, 0.3, 1); }
+  html.splash .accueil-nom { visibility: hidden; }
+  html.splash-nom .accueil-nom { visibility: visible; }
+</style>
