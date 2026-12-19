@@ -640,3 +640,7 @@ html::-webkit-scrollbar, body::-webkit-scrollbar, *::-webkit-scrollbar { display
 .tete-claire.hors-photo { background: var(--fond); }
 /* portrait screens: frame on the left surgeon and the window, so the bright lamp is not behind the header */
 @media (max-aspect-ratio: 1/1) { .fond-photo img { object-position: 22% 50%; } }
+/* Home: the photo (or film) and the treatments band share the first screen, the band along its foot */
+:root { --defile-h: 63px; }
+@media (max-width: 680px) { :root { --defile-h: 59px; } }
+.accueil:has(.fond-broll), .accueil:has(#video-intro) { height: calc(100svh - var(--defile-h)); }

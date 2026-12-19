@@ -3,6 +3,7 @@
 import Base from '../../layouts/Base.astro';
 import VideoFond from '../../components/VideoFond.astro';
 import OuvertureImplant from '../../components/OuvertureImplant.astro';
+import Defile from '../../components/Defile.astro';
 import { DRAFT, PRATICIEN } from '../../config';
 import { PHOTO_ACCUEIL, VIDEOS } from '../../data/medias';
 import { UI, asset, href, localePaths, type Lang } from '../../i18n';
@@ -38,4 +39,5 @@ const ld = [{ '@type': 'WebPage', '@id': new URL(href(lang), Astro.site).href, n
       ? <VideoFond video={film} lang={lang} />
       : <div class="fond-topo fond-broll fond-photo" aria-hidden="true"><img src={asset(PHOTO_ACCUEIL.src)} srcset={photoSet} sizes="100vw" width={PHOTO_ACCUEIL.largeur} height={PHOTO_ACCUEIL.hauteur} alt="" fetchpriority="high" decoding="async" /></div>}
   </section>
+  <Defile lang={lang} /> {/* the treatments, scrolling along the foot of the first screen */}
 </Base>
