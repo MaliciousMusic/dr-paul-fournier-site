@@ -623,16 +623,20 @@ html::-webkit-scrollbar, body::-webkit-scrollbar, *::-webkit-scrollbar { display
    and when it comes back on scroll up: only the name, the menu and the two calls sit on the picture */
 .tete-claire, .tete-claire.deroule { background: transparent; border-bottom-color: transparent; }
 
-/* Home header over the photo: name, menu and the two calls in white, blended by difference. Each pixel shows the opposite
-   of what lies under it (light on the dark parts, dark on the light parts, greys in between): always black to white.
-   Off while the phone menu is open, so its panel keeps its own colours. */
-.tete-claire:not(:has(details[open])) { mix-blend-mode: difference; --contre: #fff; }
-.tete-claire:not(:has(details[open])) :is(.marque, .nav a, .burger) { color: var(--contre); }
-.tete-claire:not(:has(details[open])) .logo g { fill: var(--contre); stroke: #000; }
-.tete-claire:not(:has(details[open])) .burger { background: transparent; border-color: var(--contre); }
-.tete-claire:not(:has(details[open])) .sous-tete .btn,
-.tete-claire:not(:has(details[open])) .sous-tete .btn + .btn { background: transparent; color: var(--contre); border-color: var(--contre); }
-.tete-claire:not(:has(details[open])) .sous-tete .btn:hover,
-.tete-claire:not(:has(details[open])) .sous-tete .btn:focus-visible { background: var(--contre); color: #000; }
+/* Home, over the photo or the film: a light dark gradient from the top of the picture, and the header in the page's bone
+   colour all the time (name, logo, menu, the two calls outlined). Once the page has scrolled past the picture, the
+   header takes its usual look back (.hors-photo, set in Base.astro), so it stays readable over the footer. */
+.accueil > .fond-video { inset: 0; } /* the film also runs under the header */
+.accueil::after { content: ''; position: absolute; inset: 0 0 auto; height: max(42%, calc(var(--tete) + 120px)); background: linear-gradient(to bottom, rgb(0 0 0 / 0.55), rgb(0 0 0 / 0.28) 45%, transparent); pointer-events: none; z-index: 1; }
+.fond-cmd { z-index: 2; }
+.tete-claire:not(.hors-photo):not(:has(details[open])) { --os: var(--fond); }
+.tete-claire:not(.hors-photo):not(:has(details[open])) :is(.marque, .nav a, .burger) { color: var(--os); }
+.tete-claire:not(.hors-photo):not(:has(details[open])) .logo g { fill: var(--os); stroke: transparent; }
+.tete-claire:not(.hors-photo):not(:has(details[open])) .burger { background: transparent; border-color: var(--os); }
+.tete-claire:not(.hors-photo):not(:has(details[open])) .sous-tete .btn,
+.tete-claire:not(.hors-photo):not(:has(details[open])) .sous-tete .btn + .btn { background: transparent; color: var(--os); border-color: var(--os); }
+.tete-claire:not(.hors-photo):not(:has(details[open])) .sous-tete .btn:hover,
+.tete-claire:not(.hors-photo):not(:has(details[open])) .sous-tete .btn:focus-visible { background: var(--os); color: var(--encre); }
+.tete-claire.hors-photo { background: var(--fond); }
 /* portrait screens: frame on the left surgeon and the window, so the bright lamp is not behind the header */
 @media (max-aspect-ratio: 1/1) { .fond-photo img { object-position: 22% 50%; } }

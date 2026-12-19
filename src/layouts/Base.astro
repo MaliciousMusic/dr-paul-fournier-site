@@ -149,6 +149,8 @@ const MOTS = {
           prevu = false;
           const y = scrollY, d = y - avant;
           tete?.classList.toggle('deroule', y > 8); // the dividing rule only once the page moves under the header
+          const photo = document.querySelector<HTMLElement>('.accueil');
+          if (photo && tete) tete.classList.toggle('hors-photo', y > photo.offsetHeight - tete.offsetHeight); // home: bone header only over the picture
           if (Math.abs(d) < 6) return;
           const ouvert = !!document.querySelector('details.mobile[open]');
           tete?.classList.toggle('cachee', d > 0 && y > (tete?.offsetHeight || 120) && !ouvert);
