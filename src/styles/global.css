@@ -604,9 +604,7 @@ html::-webkit-scrollbar, body::-webkit-scrollbar, *::-webkit-scrollbar { display
 /* an odd number of key facts: the last one takes the whole row, no empty cell */
 .faits > .fait:last-child:nth-child(odd) { grid-column: 1 / -1; }
 
-/* Bio page: Paul's photo and his text in boxes */
-.photo-large { margin: 0 0 clamp(32px, 4vw, 56px); border-radius: var(--r); corner-shape: squircle; overflow: hidden; border: var(--trait) solid color-mix(in srgb, var(--encre) 34%, transparent); }
-.photo-large img { display: block; width: 100%; height: auto; aspect-ratio: 1600 / 1066; object-fit: cover; }
+/* Bio page: Paul's text in boxes */
 .bloc > p.boite { margin: 0; }
 .bloc > p.boite + p.boite, .bloc > .cartes-simples + p.boite, .bloc > p.boite + .liste-titre { margin-top: var(--jeu); }
 .bloc > .liste-titre { margin: var(--jeu) 0 10px; font-weight: 600; }
@@ -618,3 +616,9 @@ html::-webkit-scrollbar, body::-webkit-scrollbar, *::-webkit-scrollbar { display
 
 /* Grids already inside an indented block: no second side margin, so every box lines up with the logo and the title */
 .large :is(.bento, .lieux, .annexes-grille, .equipe) { padding-inline: 0; }
+
+/* Home, while the film is being made: Paul's photo fills the screen, greys melting into the page's warm white like the b-roll did */
+.fond-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 45% 50%; mix-blend-mode: multiply; }
+/* over the dark photo the see-through header would hide the logo and the menu: it keeps its usual background */
+body:has(.fond-photo) .tete-claire:not(.deroule) { background: var(--fond); }
+body:has(.fond-photo) .tete-claire:not(.deroule) > .topo-fond { display: block; }

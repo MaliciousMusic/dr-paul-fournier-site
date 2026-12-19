@@ -5,7 +5,7 @@ import Annexes from '../../components/Annexes.astro';
 import { PRATICIEN } from '../../config';
 import { PRESSE } from '../../data/presse';
 import { fil, idPersonne } from '../../seo';
-import { UI, asset, href, localePaths, type Lang } from '../../i18n';
+import { UI, href, localePaths, type Lang } from '../../i18n';
 export function getStaticPaths() { return localePaths(); }
 const lang = Astro.props.lang as Lang;
 const site = Astro.site!;
@@ -17,7 +17,6 @@ const C = {
     desc: `Le parcours du Dr Paul Fournier, chirurgien-dentiste à ${PRATICIEN.ville} : chirurgie orale, implantologie et régénération tissulaire, CHU de Clermont-Ferrand, chirurgie assistée par ordinateur.`,
     titre: 'Qui est le Dr Paul Fournier ?',
     bref: 'Je suis chirurgien-dentiste, diplômé de la Faculté de chirurgie dentaire de Clermont-Ferrand en 2012 (diplôme d’État de docteur en chirurgie dentaire). Je consacre toute mon activité à la chirurgie orale, à l’implantologie et à la régénération tissulaire.',
-    photo: 'Au bloc opératoire : les instruments préparés sur la table avant l’intervention.',
     hopitalT: 'Parcours hospitalier et universitaire',
     hopital: [
       'Après mon diplôme, j’ai réussi le concours d’assistant hospitalo-universitaire au CHU de Clermont-Ferrand. J’y ai exercé plusieurs années, à la fois comme assistant hospitalo-universitaire et comme praticien attaché. J’y assurais la prothèse maxillo-faciale, en lien étroit avec les services de chirurgie maxillo-faciale et d’ORL, ainsi que des réhabilitations en chirurgie dentaire plus classique. Ces années m’ont appris à prendre en charge des cas lourds et à travailler en équipe pluridisciplinaire.',
@@ -66,7 +65,6 @@ const C = {
     desc: `The background of Dr Paul Fournier, dental surgeon in ${PRATICIEN.ville}, France: oral surgery, implantology and tissue regeneration, Clermont-Ferrand University Hospital, computer-assisted surgery.`,
     titre: 'Who is Dr Paul Fournier?',
     bref: 'I am a dental surgeon. I graduated from the Faculty of Dental Surgery in Clermont-Ferrand in 2012 (State doctorate in dental surgery). My whole practice is devoted to oral surgery, implantology and tissue regeneration.',
-    photo: 'In the operating room: instruments laid out on the table before the procedure.',
     hopitalT: 'Hospital and university background',
     hopital: [
       'After graduating, I passed the competitive exam for assistant professor and hospital practitioner at Clermont-Ferrand University Hospital. I worked there for several years, both as an assistant professor and as an attending practitioner. I was in charge of maxillofacial prosthetics, working closely with the maxillofacial surgery and ENT departments, as well as more conventional dental rehabilitations. Those years taught me to manage complex cases and to work in a multidisciplinary team.',
@@ -121,9 +119,6 @@ const ld = [
   <section class="section">
     <div class="large">
       <p class="bref">{C.bref}</p>
-      <figure class="photo-large">
-        <img src={asset('photos/bloc-operatoire.webp')} srcset={`${asset('photos/bloc-operatoire-800.webp')} 800w, ${asset('photos/bloc-operatoire.webp')} 1600w`} sizes="(max-width: 1240px) 100vw, 1200px" width="1600" height="1066" alt={C.photo} loading="eager" decoding="async" fetchpriority="high" />
-      </figure>
     </div>
     <div class="large split">
       <div>

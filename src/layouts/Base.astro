@@ -11,8 +11,8 @@ import Topo from '../components/Topo.astro';
 import topoJs from '../scripts/topo.js?raw';
 import mouvementJs from '../scripts/mouvement.js?raw';
 
-interface Props { lang: Lang; titre: string; description: string; chemin?: string; ld?: object[]; sansTraduction?: boolean; ouverture?: boolean; affiche?: string; affichePetite?: string; horsIndex?: boolean }
-const { lang, titre, description, chemin = '', ld = [], sansTraduction = false, ouverture = false, affiche = '', affichePetite = '', horsIndex = false } = Astro.props;
+interface Props { lang: Lang; titre: string; description: string; chemin?: string; ld?: object[]; sansTraduction?: boolean; ouverture?: boolean; affiche?: string; affichePetite?: string; afficheSrcset?: string; horsIndex?: boolean }
+const { lang, titre, description, chemin = '', ld = [], sansTraduction = false, ouverture = false, affiche = '', affichePetite = '', afficheSrcset = '', horsIndex = false } = Astro.props;
 const t = UI[lang];
 const site = Astro.site!;
 const canon = new URL(href(lang, chemin), site).href;
@@ -74,7 +74,7 @@ const MOTS = {
     <meta name="twitter:image:alt" content={imageAlt} />
         {!ouverture && <link rel="preload" href={police} as="font" type="font/woff2" crossorigin />} {/* the home page shows no title in this face above the fold */}
     <link rel="preload" href={texte} as="font" type="font/woff2" crossorigin />
-    {affiche && <link rel="preload" href={affiche} imagesrcset={affichePetite ? `${affichePetite} 640w, ${affiche} 960w` : undefined} imagesizes="100vw" as="image" fetchpriority="high" />}
+    {affiche && <link rel="preload" href={affiche} imagesrcset={afficheSrcset || (affichePetite ? `${affichePetite} 640w, ${affiche} 960w` : undefined)} imagesizes="100vw" as="image" fetchpriority="high" />}
     <script type="application/ld+json" set:html={graphe} />
     <link rel="expect" href="#fin-page" blocking="render" /> {/* first paint waits for the end-of-page scripts: the lines drawn, the content in place */}
     {ouverture && (

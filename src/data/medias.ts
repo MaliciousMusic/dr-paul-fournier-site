@@ -16,3 +16,7 @@ export const VIDEOS_EN_LIGNE = VIDEOS.filter((v) => v.src);
 // 32 s grey loop. Pexels licence: free for commercial use, no credit required (pexels.com/license). Not a VideoObject, not in
 // the Vidéos section or the sitemap. Clips: 4488839, 6630947, 5356834, 6528788, 6763252, 5356831, 4488800, 14934108.
 export const BROLL = { titre: { fr: 'Matériel de chirurgie dentaire', en: 'Dental surgery equipment' }, src: 'video/broll-materiel.mp4', poster: 'video/broll-materiel.webp', posterPetit: 'video/broll-materiel-640.webp', son: false };
+
+// Landing still while Paul's film is being made (replaces the b-roll above, which stays on disk unused): Paul's own photo of
+// the operating room, sent 2026-12-19, in grey. Faces under masks; the second person must agree before launch.
+export const PHOTO_ACCUEIL = { src: 'photos/bloc-operatoire.webp', petit: 'photos/bloc-operatoire-800.webp', largeur: 1600, hauteur: 1066 };
