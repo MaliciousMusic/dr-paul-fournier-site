@@ -647,13 +647,12 @@ html::-webkit-scrollbar, body::-webkit-scrollbar, *::-webkit-scrollbar { display
 /* Home: the treatments band already ends on a ruler, so the footer's own ruler would double it */
 body:has(#defile) .pied > .regle { display: none; }
 
-/* Phone menu, open: the header takes the page colour (also over the home photo), and the categories are set large, numbered
-   01, 02… as on the earlier version of the site. The panel ends square, with no rule under it. */
+/* Phone menu, open: the header takes the page colour (also over the home photo), and the categories are set large, as on the
+   earlier version of the site. The panel ends square, with no rule under it. */
 .tete:has(details.mobile[open]) { background: var(--fond); }
 @media (max-width: 1200px) {
   .mobile-in { border-radius: 0; border-bottom: 0; corner-shape: initial; padding-block: 4px 20px; counter-reset: n; }
-  .mobile-in a { display: flex; align-items: baseline; gap: 14px; padding: 8px 0; font: 400 clamp(30px, 9.4vw, 52px) / 1.05 var(--impact); letter-spacing: var(--espace); text-transform: uppercase; color: color-mix(in srgb, var(--encre) 62%, transparent); transition: color 0.2s ease, transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
-  .mobile-in a::before { counter-increment: n; content: counter(n, decimal-leading-zero); font: 500 12px var(--police); letter-spacing: 0.08em; color: color-mix(in srgb, var(--encre) 55%, transparent); translate: 0 -0.2em; }
+  .mobile-in a { display: flex; align-items: baseline; gap: 14px; padding: 8px 0; font: 400 clamp(22px, 6.6vw, 34px) / 1.1 var(--impact); letter-spacing: var(--espace); text-transform: uppercase; color: color-mix(in srgb, var(--encre) 62%, transparent); transition: color 0.2s ease, transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
   .mobile-in a[aria-current='page'], .mobile-in a:focus-visible, .mobile-in a:active { color: var(--encre); font-weight: 400; padding-left: 0; transform: translateX(8px); }
   @media (hover: hover) { .mobile-in a:hover { color: var(--encre); font-weight: 400; padding-left: 0; transform: translateX(8px); } }
 }
