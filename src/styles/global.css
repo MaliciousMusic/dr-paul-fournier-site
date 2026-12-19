@@ -634,9 +634,9 @@ html::-webkit-scrollbar, body::-webkit-scrollbar, *::-webkit-scrollbar { display
 .tete-claire:not(.hors-photo):not(:has(details[open])) .logo g { fill: var(--os); stroke: transparent; }
 .tete-claire:not(.hors-photo):not(:has(details[open])) .burger { background: transparent; border-color: var(--os); }
 .tete-claire:not(.hors-photo):not(:has(details[open])) .sous-tete .btn,
-.tete-claire:not(.hors-photo):not(:has(details[open])) .sous-tete .btn + .btn { background: transparent; color: var(--os); border-color: var(--os); }
+.tete-claire:not(.hors-photo):not(:has(details[open])) .sous-tete .btn + .btn { background: var(--os); color: var(--encre); border-color: var(--os); } /* the two calls: filled bone, dark text */
 .tete-claire:not(.hors-photo):not(:has(details[open])) .sous-tete .btn:hover,
-.tete-claire:not(.hors-photo):not(:has(details[open])) .sous-tete .btn:focus-visible { background: var(--os); color: var(--encre); }
+.tete-claire:not(.hors-photo):not(:has(details[open])) .sous-tete .btn:focus-visible { background: var(--encre); color: var(--os); border-color: var(--encre); } /* hover: inverted, dark anthracite */
 .tete-claire.hors-photo { background: var(--fond); }
 /* portrait screens: frame on the left surgeon and the window, so the bright lamp is not behind the header */
 @media (max-aspect-ratio: 1/1) { .fond-photo img { object-position: 22% 50%; } }
