@@ -129,7 +129,7 @@ const MOTS = {
           <details class="mobile">
             <summary class="burger">{t.menu}<span class="barres" aria-hidden="true"><i></i><i></i><i></i></span></summary>
             <div class="mobile-in">
-              {NAV.map((c, i) => <a href={href(lang, c)} style={`--i:${i}`}>{nomCat(c, lang)}</a>)}
+              {NAV.map((c, i) => <a href={href(lang, c)} style={`--i:${i}`} aria-current={chemin.startsWith(c) ? 'page' : undefined}>{nomCat(c, lang)}</a>)}
               <a href={vers} hreflang={autre} style={`--i:${NAV.length}`}>{lang === 'fr' ? 'English' : 'Français'}</a>
             </div>
           </details>
