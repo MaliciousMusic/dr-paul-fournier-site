@@ -18,17 +18,18 @@ export const PRATICIEN = {
   rpps: '10100423093', // Santé.fr, checked 2026-12-17
   ordre: { fr: 'Ordre national des chirurgiens-dentistes', en: 'French National Order of Dental Surgeons' },
   telephone: '', // one line for both practices, e.g. '04 73 00 00 00'. Empty: the header call goes to the contact page, which has a number per practice
-  email: '', // direct address for colleagues
+  email: 'docteur.paul.fournier@gmail.com', // given by Paul 2026-12-18, for patients and colleagues
   // legal form and registration numbers for the legal notice: INSEE / RNE, checked 2026-12-17
   statut: 'Entrepreneur individuel, SIREN 752 893 107',
   siret: '752 893 107 00066', // registered office, Jaude
   diplome: { fr: 'Diplôme d’État de docteur en chirurgie dentaire, Université Clermont-Ferrand 1, 2012', en: 'State doctorate in dental surgery, Université Clermont-Ferrand 1, 2012' },
-  convention: { fr: 'Conventionné secteur 1 : soins courants au tarif de l’Assurance maladie ; prothèses et implants sur devis écrit, dans le respect des plafonds réglementaires', en: 'Contracted with French national health insurance, sector 1: routine care at national rates; prostheses and implants on a written quote, within regulatory caps' },
+  // Fees wording: Paul's own text, e-mail of 2026-12-18 (legal notice, 'Honoraires et assurance').
+  convention: { fr: 'Le Dr Paul Fournier est chirurgien-dentiste conventionné. Les actes pris en charge par l’Assurance maladie sont facturés au tarif conventionnel. Les actes non remboursés (implants, greffes osseuses, réhabilitations complètes…) sont à honoraires libres, fixés avec tact et mesure.', en: 'Dr Paul Fournier is a dental surgeon contracted with French national health insurance. Procedures covered by national health insurance are charged at the contracted rate. Procedures that are not reimbursed (implants, bone grafts, full-arch rehabilitations…) carry fees set freely, with tact and moderation.' },
   assurance: '', // professional liability insurer and the area it covers: to ask Paul
   // Fees of the main procedures (or ranges). REQUIRED ON THE SITE by the arrêté of 30 May 2018 (DGCCRF): to ask Paul before going live.
   // e.g. { acte: { fr: 'Pose d’un implant', en: 'Implant placement' }, prix: { fr: 'de 900 à 1 200 €', en: '€900 to €1,200' } }
   tarifs: [] as { acte: { fr: string; en: string }; prix: { fr: string; en: string } }[],
-  secteur: { fr: 'Conventionné secteur 1', en: 'Contracted with French national health insurance (sector 1)' },
+  secteur: { fr: 'Conventionné', en: 'Contracted with French national health insurance' },
 };
 
 // Opening hours, one entry per day: null = not given yet (shown as a dash), [] = closed, else the ranges in 24 h time.

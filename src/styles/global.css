@@ -603,3 +603,15 @@ html::-webkit-scrollbar, body::-webkit-scrollbar, *::-webkit-scrollbar { display
 .accueil:has(.fond-broll), .accueil:has(#video-intro) { height: 100svh; min-height: 0; }
 /* an odd number of key facts: the last one takes the whole row, no empty cell */
 .faits > .fait:last-child:nth-child(odd) { grid-column: 1 / -1; }
+
+/* Bio page: Paul's photo and his text in boxes */
+.photo-large { margin: 0 0 clamp(32px, 4vw, 56px); border-radius: var(--r); corner-shape: squircle; overflow: hidden; border: var(--trait) solid color-mix(in srgb, var(--encre) 34%, transparent); }
+.photo-large img { display: block; width: 100%; height: auto; aspect-ratio: 1600 / 1066; object-fit: cover; }
+.bloc > p.boite { margin: 0; }
+.bloc > p.boite + p.boite, .bloc > .cartes-simples + p.boite, .bloc > p.boite + .liste-titre { margin-top: var(--jeu); }
+.bloc > .liste-titre { margin: var(--jeu) 0 10px; font-weight: 600; }
+.bloc > .liste-titre + .cartes-simples { margin-bottom: 0; }
+.boites-texte { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--jeu); }
+.boites-texte > .boite { margin: 0; }
+.boites-texte > .boite:last-child:nth-child(odd) { grid-column: 1 / -1; }
+@media (max-width: 860px) { .boites-texte { grid-template-columns: minmax(0, 1fr); } }

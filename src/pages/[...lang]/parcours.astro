@@ -2,21 +2,51 @@
 import Base from '../../layouts/Base.astro';
 import TetePage from '../../components/TetePage.astro';
 import Annexes from '../../components/Annexes.astro';
-import Todo from '../../components/Todo.astro';
 import { PRATICIEN } from '../../config';
 import { PRESSE } from '../../data/presse';
 import { fil, idPersonne } from '../../seo';
-import { UI, href, localePaths, type Lang } from '../../i18n';
+import { UI, asset, href, localePaths, type Lang } from '../../i18n';
 export function getStaticPaths() { return localePaths(); }
 const lang = Astro.props.lang as Lang;
 const site = Astro.site!;
+// Paul's own text (e-mail of 2026-12-18), in the first person. The timeline and teaching come from official sources
+// (IdRef, SUDOC, Santé.fr, Elsan, Eugenol), checked 2026-12-17: no title the Order would not accept.
 const C = {
   fr: {
-    seo: `Qui est le Dr Paul Fournier, dentiste à Clermont-Ferrand ?`,
-    desc: `Le parcours du Dr Paul Fournier, chirurgien-dentiste à ${PRATICIEN.ville} : diplômé de la faculté de Clermont-Ferrand, implantologie, chirurgie et enseignement.`,
-    titre: 'Qui est le Dr Paul Fournier ?',
-    bref: `est chirurgien-dentiste à ${PRATICIEN.ville}. Diplômé de la faculté de Clermont-Ferrand en 2012, il exerce à Clermont-Ferrand et à Brioude, en cabinet et à la clinique, et enseigne la chirurgie à d’autres chirurgiens-dentistes.`,
-    // Official sources only (IdRef, SUDOC, Santé.fr, Elsan, Eugenol), checked 2026-12-17: no title the Order would not accept
+    seo: `Qui est le Dr Paul Fournier, dentiste à Clermont-Ferrand ?`,
+    desc: `Le parcours du Dr Paul Fournier, chirurgien-dentiste à ${PRATICIEN.ville} : chirurgie orale, implantologie et régénération tissulaire, CHU de Clermont-Ferrand, chirurgie assistée par ordinateur.`,
+    titre: 'Qui est le Dr Paul Fournier ?',
+    bref: 'Je suis chirurgien-dentiste, diplômé de la Faculté de chirurgie dentaire de Clermont-Ferrand en 2012 (diplôme d’État de docteur en chirurgie dentaire). Je consacre toute mon activité à la chirurgie orale, à l’implantologie et à la régénération tissulaire.',
+    photo: 'Au bloc opératoire : les instruments préparés sur la table avant l’intervention.',
+    hopitalT: 'Parcours hospitalier et universitaire',
+    hopital: [
+      'Après mon diplôme, j’ai réussi le concours d’assistant hospitalo-universitaire au CHU de Clermont-Ferrand. J’y ai exercé plusieurs années, à la fois comme assistant hospitalo-universitaire et comme praticien attaché. J’y assurais la prothèse maxillo-faciale, en lien étroit avec les services de chirurgie maxillo-faciale et d’ORL, ainsi que des réhabilitations en chirurgie dentaire plus classique. Ces années m’ont appris à prendre en charge des cas lourds et à travailler en équipe pluridisciplinaire.',
+    ],
+    diplomesT: 'J’ai complété ma formation par plusieurs diplômes universitaires :',
+    diplomes: [
+      'DU d’implantologie, Université de Clermont-Ferrand',
+      'DU de carcinologie maxillo-faciale, Hôpital de la Pitié-Salpêtrière, Paris',
+      'DU de médecine de montagne, Sorbonne Université',
+      'DIU d’expertise médicale, Sorbonne Université',
+    ],
+    hopital2: [
+      'Je suis actuellement un programme postgraduate à la New York University. J’ai aussi dirigé à plusieurs reprises des thèses d’exercice d’étudiants en chirurgie dentaire.',
+      'Depuis 2026, je suis expert judiciaire près la Cour d’appel de Riom en chirurgie dentaire, chirurgie orale et implantologie. Je suis actuellement dans la période probatoire de cette inscription.',
+    ],
+    pratiqueT: 'Ma pratique',
+    pratique: [
+      'Dès la faculté, je me suis passionné pour l’implantologie et la régénération tissulaire, et j’y ai très tôt consacré tout mon temps de pratique. J’ai d’abord opéré dans une clinique privée à Bourges, aux côtés d’un praticien expérimenté. À Clermont-Ferrand, je me suis ensuite associé à un chirurgien maxillo-facial au Pôle Santé République. Il a été mon mentor, et c’est auprès de lui que j’ai le plus appris en chirurgie.',
+      'Je m’investis aussi dans les solutions de réhabilitation pour les cas les plus complexes, comme les implants sous-périostés. Je me passionne pour la chirurgie assistée par ordinateur : planification numérique, guides chirurgicaux imprimés en 3D, implants sur mesure. Ces outils permettent de prendre en charge au cabinet des réhabilitations parmi les plus complexes, avec davantage de précision et de prévisibilité. J’interviens régulièrement en conférence sur ces sujets.',
+    ],
+    soignerT: 'Ma façon de soigner',
+    soigner: [
+      'Chaque patient est unique, et chaque prise en charge l’est aussi. Derrière une demande de soins, il y a une histoire : un parcours dentaire parfois long, des expériences passées qui n’ont pas toujours été simples, des attentes, et souvent des appréhensions face à la chirurgie. Ces craintes sont fréquentes et légitimes. Je prends le temps de les écouter et de les comprendre, car elles font pleinement partie de la prise en charge.',
+      'Je construis chaque projet de traitement avec le patient, selon sa situation, ses priorités et la façon dont il envisage lui-même les choses. J’explique chaque étape, les alternatives possibles et ce que l’on peut raisonnablement en attendre, pour que chacun puisse décider en confiance et à son rythme.',
+      'Le confort pendant l’intervention compte tout autant. J’adapte l’anesthésie à chaque patient et à chaque geste. Le plus souvent, c’est une anesthésie locale. Quand c’est préférable, je peux aussi proposer une sédation ou une anesthésie générale, réalisées avec un médecin anesthésiste. C’est souvent une solution précieuse pour les patients très anxieux ou pour les interventions longues.',
+      'L’objectif est de redonner, autant que possible, esthétique et fonction. Pour cela, je réfléchis beaucoup à la place de la biologie dans nos chirurgies, et à celle de la chirurgie dans les processus de régénération. Le geste chirurgical prépare le terrain, mais c’est l’organisme du patient qui cicatrise et reconstruit. Comprendre ces mécanismes physiologiques, et tout ce qui les influence, de l’état de santé général à la nutrition, permet d’inscrire chaque traitement dans une approche globale du patient.',
+      'Car il ne s’agit pas seulement de remplacer une dent. Retrouver une fonction, c’est pouvoir mieux se nourrir, retrouver son sourire et reprendre confiance en soi.',
+    ],
+    friseT: 'Repères',
     etapes: [
       ['2012', 'Diplôme d’État de docteur en chirurgie dentaire, faculté de Clermont-Ferrand. Thèse : la stabilisation d’une prothèse complète mandibulaire par quatre mini-implants.'],
       ['Depuis 2014', 'Chirurgie et implantologie au Pôle Santé République, à Clermont-Ferrand.'],
@@ -33,9 +63,39 @@ const C = {
   },
   en: {
     seo: `Who is Dr Paul Fournier, dental surgeon in Clermont-Ferrand?`,
-    desc: `The background of Dr Paul Fournier, dental surgeon in ${PRATICIEN.ville}, France: graduated in Clermont-Ferrand, implantology, surgery and teaching.`,
+    desc: `The background of Dr Paul Fournier, dental surgeon in ${PRATICIEN.ville}, France: oral surgery, implantology and tissue regeneration, Clermont-Ferrand University Hospital, computer-assisted surgery.`,
     titre: 'Who is Dr Paul Fournier?',
-    bref: `is a dental surgeon in ${PRATICIEN.ville}, France. A 2012 graduate of the Clermont-Ferrand faculty, he practises in Clermont-Ferrand and Brioude, at his practices and the clinic, and teaches surgery to other dentists.`,
+    bref: 'I am a dental surgeon. I graduated from the Faculty of Dental Surgery in Clermont-Ferrand in 2012 (State doctorate in dental surgery). My whole practice is devoted to oral surgery, implantology and tissue regeneration.',
+    photo: 'In the operating room: instruments laid out on the table before the procedure.',
+    hopitalT: 'Hospital and university background',
+    hopital: [
+      'After graduating, I passed the competitive exam for assistant professor and hospital practitioner at Clermont-Ferrand University Hospital. I worked there for several years, both as an assistant professor and as an attending practitioner. I was in charge of maxillofacial prosthetics, working closely with the maxillofacial surgery and ENT departments, as well as more conventional dental rehabilitations. Those years taught me to manage complex cases and to work in a multidisciplinary team.',
+    ],
+    diplomesT: 'I completed my training with several university diplomas:',
+    diplomes: [
+      'University diploma in implantology, University of Clermont-Ferrand',
+      'University diploma in maxillofacial oncology, Pitié-Salpêtrière Hospital, Paris',
+      'University diploma in mountain medicine, Sorbonne University',
+      'Inter-university diploma in medical expertise, Sorbonne University',
+    ],
+    hopital2: [
+      'I am currently following a postgraduate programme at New York University. I have also supervised several doctoral theses of dental students.',
+      'Since 2026, I have been a court-appointed expert at the Riom Court of Appeal in dental surgery, oral surgery and implantology. I am currently in the probationary period of this appointment.',
+    ],
+    pratiqueT: 'My practice',
+    pratique: [
+      'From my student years, I have been passionate about implantology and tissue regeneration, and I very soon devoted all my practice to them. I first operated in a private clinic in Bourges, alongside an experienced practitioner. In Clermont-Ferrand, I then went into partnership with a maxillofacial surgeon at the Pôle Santé République clinic. He was my mentor, and he is the one I learned the most surgery from.',
+      'I am also committed to rehabilitation solutions for the most complex cases, such as subperiosteal implants. I am passionate about computer-assisted surgery: digital planning, 3D-printed surgical guides, custom-made implants. These tools make it possible to treat some of the most complex rehabilitations at the practice, with greater precision and predictability. I regularly speak at conferences on these subjects.',
+    ],
+    soignerT: 'How I care for patients',
+    soigner: [
+      'Every patient is unique, and so is every treatment. Behind a request for care there is a story: a sometimes long dental history, past experiences that have not always been easy, expectations, and often worries about surgery. These fears are common and legitimate. I take the time to listen to them and understand them, because they are fully part of the care.',
+      'I build each treatment plan with the patient, according to their situation, their priorities and the way they see things themselves. I explain every step, the possible alternatives and what can reasonably be expected, so that everyone can decide with confidence and at their own pace.',
+      'Comfort during the procedure matters just as much. I adapt the anaesthesia to each patient and each procedure. Most often it is a local anaesthetic. When it is preferable, I can also offer sedation or general anaesthesia, given by an anaesthetist. It is often a valuable option for very anxious patients or for long procedures.',
+      'The aim is to restore, as far as possible, appearance and function. To that end, I think a lot about the place of biology in our surgery, and the place of surgery in the regeneration process. The surgical procedure prepares the ground, but it is the patient’s body that heals and rebuilds. Understanding these physiological mechanisms, and everything that influences them, from general health to nutrition, places each treatment within a global approach to the patient.',
+      'Because it is not only about replacing a tooth. Regaining function means being able to eat better, getting your smile back and regaining self-confidence.',
+    ],
+    friseT: 'Milestones',
     etapes: [
       ['2012', 'State doctorate in dental surgery, Faculty of Dentistry, Clermont-Ferrand. Thesis: stabilising a lower complete denture with four mini-implants.'],
       ['Since 2014', 'Surgery and implantology at the Pôle Santé République clinic, Clermont-Ferrand.'],
@@ -59,13 +119,29 @@ const ld = [
 <Base lang={lang} titre={C.seo} description={C.desc} chemin="parcours" ld={ld}>
   <TetePage lang={lang} titre={C.titre} sur={PRATICIEN.titre[lang]} />
   <section class="section">
+    <div class="large">
+      <p class="bref">{C.bref}</p>
+      <figure class="photo-large">
+        <img src={asset('photos/bloc-operatoire.webp')} srcset={`${asset('photos/bloc-operatoire-800.webp')} 800w, ${asset('photos/bloc-operatoire.webp')} 1600w`} sizes="(max-width: 1240px) 100vw, 1200px" width="1600" height="1066" alt={C.photo} loading="eager" decoding="async" fetchpriority="high" />
+      </figure>
+    </div>
     <div class="large split">
       <div>
-        <p class="bref"><strong>{PRATICIEN.nom}</strong> {C.bref}</p>
-        <ol class="frise">{C.etapes.map(([a, b]) => <li><span class="frise-date">{a}</span><p class="boite">{b}</p></li>)}</ol>
-        <p class="note" style="margin-top:12px">{C.regle}</p>
+        <div class="bloc">
+          <h2>{C.hopitalT}</h2>
+          {C.hopital.map((t) => <p class="boite">{t}</p>)}
+          <p class="liste-titre">{C.diplomesT}</p>
+          <ul class="cartes-simples">{C.diplomes.map((d) => <li class="boite">{d}</li>)}</ul>
+          {C.hopital2.map((t) => <p class="boite">{t}</p>)}
+        </div>
+        <div class="bloc">
+          <h2>{C.friseT}</h2>
+          <ol class="frise">{C.etapes.map(([a, b]) => <li><span class="frise-date">{a}</span><p class="boite">{b}</p></li>)}</ol>
+          <p class="note" style="margin-top:12px">{C.regle}</p>
+        </div>
       </div>
       <div>
+        <div class="bloc"><h2>{C.pratiqueT}</h2>{C.pratique.map((t) => <p class="boite">{t}</p>)}</div>
         <div class="bloc"><h2>{C.enseigneT}</h2><ul class="cartes-simples">{C.enseigne.map((e) => <li class="boite">{e}</li>)}</ul></div>
         {PRESSE.some((p) => p.podcast && p.lien) && <div class="bloc">
           <h2>{C.ecouterT}</h2>
@@ -77,6 +153,9 @@ const ld = [
           ))}
         </div>}
       </div>
+    </div>
+    <div class="large">
+      <div class="bloc"><h2>{C.soignerT}</h2><div class="boites-texte">{C.soigner.map((t) => <p class="boite">{t}</p>)}</div></div>
     </div>
   </section>
   <Annexes lang={lang} depuis="parcours" />
