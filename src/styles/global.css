@@ -615,3 +615,6 @@ html::-webkit-scrollbar, body::-webkit-scrollbar, *::-webkit-scrollbar { display
 .boites-texte > .boite { margin: 0; }
 .boites-texte > .boite:last-child:nth-child(odd) { grid-column: 1 / -1; }
 @media (max-width: 860px) { .boites-texte { grid-template-columns: minmax(0, 1fr); } }
+
+/* Grids already inside an indented block: no second side margin, so every box lines up with the logo and the title */
+.large :is(.bento, .lieux, .annexes-grille, .equipe) { padding-inline: 0; }

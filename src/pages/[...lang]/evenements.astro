@@ -14,15 +14,24 @@ const C = {
   en: { titre: 'Events', seo: `Courses and events, Dr Paul Fournier, ${PRATICIEN.ville}`, chapo: 'Courses organised and events covered, for practitioners.', desc: `Courses and events organised or led by Dr Paul Fournier, dental surgeon in ${PRATICIEN.ville}, France.`, venir: 'Upcoming', passes: 'Past', listeT: 'Get the upcoming dates', listeC: 'One announcement when a date opens, nothing more.', conf: 'to confirm with Paul', rien: 'No date announced for now. Upcoming courses will be listed here.', prevenir: 'To hear about the next date, call the Jaude practice.' },
 }[lang];
 const fmt = new Intl.DateTimeFormat(lang === 'fr' ? 'fr-FR' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
-const passes = EVENEMENTS.filter((e) => DRAFT || !e.aConfirmer);
-const ld = [...passes.map((e) => ({ '@type': 'EducationEvent', name: e.titre[lang], startDate: e.date, endDate: new Date(Date.parse(e.date) + ((e.jours ?? 1) - 1) * 864e5).toISOString().slice(0, 10), description: e.role[lang], eventStatus: 'https://schema.org/EventScheduled', eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode', location: { '@type': 'Place', name: e.lieu, address: { '@type': 'PostalAddress', addressLocality: e.lieu, addressCountry: 'FR' } }, organizer: { '@type': 'Organization', name: e.organisateur }, performer: { '@id': `${new URL('/', Astro.site).href}#paul-fournier` } })), fil(Astro.site!, lang, [{ nom: UI[lang].accueil, chemin: '' }, { nom: C.titre, chemin: 'evenements' }])];
+const visibles = EVENEMENTS.filter((e) => DRAFT || !e.aConfirmer).sort((a, b) => b.date.localeCompare(a.date)); // newest first, whatever the order in the data
+const auj = new Date().toISOString().slice(0, 10);
+const avenir = visibles.filter((e) => e.date >= auj).reverse(); // soonest first
+const passes = visibles.filter((e) => e.date < auj);
+const ld = [...visibles.map((e) => ({ '@type': 'EducationEvent', name: e.titre[lang], startDate: e.date, endDate: new Date(Date.parse(e.date) + ((e.jours ?? 1) - 1) * 864e5).toISOString().slice(0, 10), description: e.role[lang], eventStatus: 'https://schema.org/EventScheduled', eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode', location: { '@type': 'Place', name: e.lieu, address: { '@type': 'PostalAddress', addressLocality: e.lieu, addressCountry: 'FR' } }, organizer: { '@type': 'Organization', name: e.organisateur }, performer: { '@id': `${new URL('/', Astro.site).href}#paul-fournier` } })), fil(Astro.site!, lang, [{ nom: UI[lang].accueil, chemin: '' }, { nom: C.titre, chemin: 'evenements' }])];
 ---
 <Base lang={lang} titre={C.seo} description={C.desc} chemin="evenements" ld={ld}>
   <TetePage lang={lang} titre={C.titre} chapo={C.chapo} />
   <section class="section">
     <div class="large split">
       <div>
-        <h2>{C.venir}</h2><p class="boite">{C.rien}</p>
+        <h2>{C.venir}</h2>
+        {avenir.length ? avenir.map((e) => (
+          <article class="evenement">
+            <time datetime={e.date}>{fmt.format(new Date(e.date))}</time>
+            <div><strong>{e.titre[lang]}</strong><br />{e.organisateur}, {e.lieu}<br /><span class="note">{e.role[lang]}{e.aConfirmer && <> ({C.conf})</>}</span></div>
+          </article>
+        )) : <p class="boite">{C.rien}</p>}
         <h2>{C.passes}</h2>
         {passes.map((e) => (
           <article class="evenement">
