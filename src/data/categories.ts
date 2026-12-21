@@ -49,6 +49,8 @@ export type Categorie = keyof typeof CATEGORIES;
 // A section that has nothing to show yet stays out of the menu, the tiles, the sitemap and llms.txt
 // Articles and press: off until they are complete (launch without them). true puts them back everywhere.
 export const ARTICLES_EN_LIGNE = false;
-export const ACTIVE = (c: Categorie) => (c !== 'medias' || VIDEOS_EN_LIGNE.length > 0) && (c !== 'articles' || ARTICLES_EN_LIGNE);
+// The team: off until the portraits are in (the page is kept, not built; true puts it back everywhere)
+export const EQUIPE_EN_LIGNE = false;
+export const ACTIVE = (c: Categorie) => (c !== 'medias' || VIDEOS_EN_LIGNE.length > 0) && (c !== 'articles' || ARTICLES_EN_LIGNE) && (c !== 'equipe' || EQUIPE_EN_LIGNE);
 export const NAV: Categorie[] = (['equipe', 'parcours', 'pratiques', 'medias', 'articles', 'evenements', 'confreres', 'contact'] as Categorie[]).filter(ACTIVE);
 export const nomCat = (c: Categorie, lang: Lang) => CATEGORIES[c].nom[lang];

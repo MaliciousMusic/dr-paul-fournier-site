@@ -4,10 +4,11 @@ import Base from '../../layouts/Base.astro';
 import TetePage from '../../components/TetePage.astro';
 import Annexes from '../../components/Annexes.astro';
 import Equipe from '../../components/Equipe.astro';
+import { EQUIPE_EN_LIGNE } from '../../data/categories';
 import { PRATICIEN } from '../../config';
 import { fil } from '../../seo';
 import { UI, localePaths, type Lang } from '../../i18n';
-export function getStaticPaths() { return localePaths(); }
+export function getStaticPaths() { return EQUIPE_EN_LIGNE ? localePaths() : []; } // no page until the portraits are in (src/data/categories.ts)
 const lang = Astro.props.lang as Lang;
 const C = {
   fr: { titre: 'L’équipe', seo: `L’équipe du Dr Paul Fournier, ${PRATICIEN.ville}`, desc: `L’équipe du cabinet du Dr Paul Fournier, chirurgien-dentiste à ${PRATICIEN.ville} et Brioude : accueil, téléphone, accompagnement.`, chapo: 'Autour du Dr Fournier, elles vous accueillent et vous accompagnent, au téléphone comme au cabinet.' },
