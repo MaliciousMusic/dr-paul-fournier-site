@@ -1,10 +1,9 @@
 ---
-// Opening, first visit only: Paul's seal builds itself, each part with its own gesture.
-// Two hairlines are drawn round from the top like a compass and the rings settle on them; the black field opens from the centre;
-// the letters pop in from the middle of each line outwards while the band turns into place; the rope border runs round;
-// the Puy rises, the implant comes down and seats, the oak and the gentian are drawn as they grow, the paraglider glides in.
-// Then the screen splits to reveal the site.
-// Every part sits in its own layer, so what moves is moved by the graphics card and only what is being drawn is repainted.
+// Opening, first visit only: Paul's seal crystallises from its centre.
+// A drop of ink opens into the black field, then every shape of the drawing (some 900) blooms in a wave,
+// by its distance from the centre, each on its own spring with a slight turn of its own. Then the screen splits to reveal the site.
+// For a fluid wave on any phone, each shape is drawn once into a small image, and the wave only moves those images on a canvas;
+// a shape that has settled is painted for good into a second canvas and costs nothing more.
 // The seal is the vector trace of the validated logo (public/logo/sceau-paul-fournier.svg), fetched only when the opening plays.
 // Without JavaScript or with reduced motion, none of this exists and the page shows normally.
 import { asset, type Lang } from '../i18n';
@@ -25,10 +24,10 @@ const src = asset('logo/sceau-paul-fournier.svg');
     if (!o) return;
     if (!racine.classList.contains('splash')) { o.remove(); return; }
 
-    // Timeline of the exit, in seconds; the build itself is timed in the style sheet and below
-    var T = { ouvre: 4.15, descend: 4.3, nom: 4.75, fin: 5.05 };
-    var ns = 'http://www.w3.org/2000/svg', fini = false, minuterie = [];
-    var CX = 511.5, CY = 512.5;
+    // Timeline, in seconds
+    var T = { vague: 0.25, etendue: 1.55, ouvre: 3.3, descend: 3.45, nom: 3.9, fin: 4.2 };
+    var CX = 511.5, CY = 512.5, RMAX = 470;
+    var fini = false, minuterie = [];
 
     function fin() {
       if (fini) return;
@@ -41,77 +40,98 @@ const src = asset('logo/sceau-paul-fournier.svg');
     function vibre(motif) {
       if (navigator.vibrate && navigator.userActivation && navigator.userActivation.hasBeenActive) navigator.vibrate(motif);
     }
-    function cree(nom, attributs) {
-      var e = document.createElementNS(ns, nom);
-      for (var k in attributs) e.setAttribute(k, attributs[k]);
-      return e;
+    // A real spring (stiffness, damping), sampled into a linear() curve, with the time it takes to settle
+    function ressort(k, c) {
+      var dt = 1 / 500, s = [], x = 0, v = 0, t = 0, n = 60, pts = [], i;
+      while (t < 4) {
+        v += (-k * (x - 1) - c * v) * dt; x += v * dt; t += dt; s.push(x);
+        if (t > 0.15 && Math.abs(x - 1) < 0.0006 && Math.abs(v) < 0.006) break;
+      }
+      for (i = 0; i <= n; i++) pts.push(i === 0 ? 0 : i === n ? 1 : +s[Math.min(s.length - 1, Math.round(s.length * i / n))].toFixed(4));
+      return { easing: 'linear(' + pts.join(',') + ')', duration: t * 1000 };
     }
-    function temps(e, d, t) { e.style.setProperty('--d', d.toFixed(3) + 's'); if (t) e.style.setProperty('--t', t + 's'); }
-    // Two half circles from the top, one each way, meeting at the bottom
-    function demiCercles(r, attributs, d, t) {
-      var g = cree('g', {});
-      [1, 0].forEach(function (sens) {
-        var a = { d: 'M' + CX + ' ' + (CY - r) + 'A' + r + ' ' + r + ' 0 0 ' + sens + ' ' + CX + ' ' + (CY + r), pathLength: '1', class: 'sc-arc' };
-        for (var k in attributs) a[k] = attributs[k];
-        var p = cree('path', a);
-        temps(p, d, t);
-        g.appendChild(p);
-      });
-      return g;
-    }
+    // the same pseudo-random turn for a shape on every visit
+    function hasard(x, y) { var h = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453; return h - Math.floor(h); }
 
     function monte(texte) {
       if (fini) return;
       var source = new DOMParser().parseFromString(texte, 'image/svg+xml').documentElement;
       var sceau = o.querySelector('.sc-sceau');
-      var calque = function (nom) {
-        var s = cree('svg', { viewBox: '0 0 1024 1024', class: 'sc-l sc-' + nom });
-        sceau.appendChild(s);
-        return s;
-      };
-      var prend = function (id) {
-        var g = source.querySelector('#' + id);
-        if (!g) throw new Error(id);
-        g.removeAttribute('id');
-        return document.importNode(g, true);
-      };
+      var style = getComputedStyle(o), ENCRE = style.getPropertyValue('--encre').trim() || '#1b1916', PAPIER = style.getPropertyValue('--fond').trim() || '#f7f4ee';
+      var cote = sceau.clientWidth, dpr = Math.min(2, window.devicePixelRatio || 1), px = Math.round(cote * dpr), s = px / 1024;
 
-      // 1. construction lines, then the rings settle on them
-      var guides = calque('guides');
-      guides.appendChild(demiCercles(457, {}, 0.1, 0.85));
-      guides.appendChild(demiCercles(442, {}, 0.22, 0.85));
-      calque('anneaux').appendChild(prend('anneaux'));
-      // 2. the field
-      calque('champ').appendChild(cree('circle', { cx: CX, cy: CY, r: '354.5' }));
-      // 3. the letters, from the middle of each line outwards
-      var lettres = calque('lettres');
-      ['haut', 'bas'].forEach(function (id, ligne) {
-        var g = lettres.appendChild(prend(id)), p = g.querySelectorAll('path'), milieu = (p.length - 1) / 2;
-        p.forEach(function (e, i) { e.setAttribute('class', 'sc-pop'); temps(e, 1.0 + ligne * 0.12 + Math.abs(i - milieu) * 0.045); });
-      });
-      // 4. the rope border, run round from the top each way through a mask
-      var corde = calque('corde'), m = cree('mask', { id: 'sc-m-corde', maskUnits: 'userSpaceOnUse', x: 0, y: 0, width: 1024, height: 1024 });
-      m.appendChild(demiCercles(345, { fill: 'none', stroke: '#fff', 'stroke-width': 30 }, 1.3, 0.95));
-      corde.appendChild(cree('defs', {})).appendChild(m);
-      corde.appendChild(cree('g', { mask: 'url(#sc-m-corde)' })).appendChild(prend('corde'));
-      // 5. the engraving
-      calque('monts').appendChild(prend('monts'));
-      calque('implant').appendChild(prend('implant'));
-      [['chene', 1.95, 1.15], ['gentiane', 2.05, 1.15]].forEach(function (c) {
-        var g = calque(c[0]).appendChild(prend(c[0])), p = g.querySelectorAll('path'), n = p.length;
-        p.forEach(function (e, i) { e.setAttribute('pathLength', '1'); e.setAttribute('class', 'sc-trace'); temps(e, c[1] + c[2] * Math.pow(i / Math.max(1, n - 1), 0.9), 0.6); });
-      });
-      calque('parapente').appendChild(prend('parapente'));
+      // the field: a plain circle the graphics card scales
+      var champ = document.createElement('div');
+      champ.className = 'sc-champ';
+      sceau.appendChild(champ);
+      // two canvases: shapes that have settled are painted once into the first, shapes in motion are drawn each frame in the second
+      var toile = function () { var c = document.createElement('canvas'); c.width = c.height = px; c.className = 'sc-toile'; sceau.appendChild(c); return c.getContext('2d'); };
+      var fige = toile(), vif = toile();
 
-      requestAnimationFrame(function () {
-        requestAnimationFrame(function () {
-          o.classList.add('joue');
-          plus(3.45, function () { vibre(12); });
-          plus(T.ouvre, function () { o.classList.add('ouvre'); vibre([6, 40, 14]); var v = document.getElementById('video-intro'); if (v) v.currentTime = 0; });
-          plus(T.descend, function () { racine.classList.add('splash-descend'); });
-          plus(T.nom, function () { racine.classList.add('splash-nom'); });
-          plus(T.fin, fin);
+      // every shape, drawn once at full resolution into its own small image
+      var formes = [];
+      ['anneaux', 'haut', 'bas', 'corde', 'monts', 'implant', 'chene', 'gentiane', 'parapente'].forEach(function (id) {
+        var couleur = id === 'anneaux' || id === 'haut' || id === 'bas' ? ENCRE : PAPIER;
+        source.querySelectorAll('#' + id + ' path').forEach(function (p) {
+          var b = p.getAttribute('data-b').split(' ').map(Number), marge = 2;
+          var l = Math.ceil(b[2] * s) + 2 * marge, h = Math.ceil(b[3] * s) + 2 * marge;
+          var c = document.createElement('canvas'); c.width = l; c.height = h;
+          var x = c.getContext('2d');
+          x.setTransform(s * 0.125, 0, 0, -s * 0.125, -b[0] * s + marge, (1024 - b[1]) * s + marge);
+          x.fillStyle = couleur;
+          x.fill(new Path2D(p.getAttribute('d')));
+          var cx = b[0] + b[2] / 2, cy = b[1] + b[3] / 2;
+          formes.push({ img: c, l: l, h: h, cx: cx * s, cy: cy * s, r: Math.min(1, Math.hypot(cx - CX, cy - CY) / RMAX), tour: (hasard(cx, cy) - 0.5) * 70 * Math.PI / 180 });
         });
+      });
+      formes.forEach(function (f) { f.depart = T.vague + T.etendue * Math.pow(f.r, 1.15); });
+      formes.sort(function (a, b) { return a.depart - b.depart; });
+
+      // the spring every shape follows, sampled once
+      var dt = 1 / 500, courbe = [], x = 0, v = 0, t = 0;
+      while (t < 3) { v += (-190 * (x - 1) - 19 * v) * dt; x += v * dt; t += dt; courbe.push(x); if (t > 0.15 && Math.abs(x - 1) < 0.0006 && Math.abs(v) < 0.006) break; }
+      var duree = t, N = courbe.length;
+
+      var depart = ressort(95, 13);
+      champ.animate([{ transform: 'scale(0)' }, { transform: 'none' }], { delay: 40, easing: depart.easing, duration: depart.duration, fill: 'both' });
+      sceau.animate([{ transform: 'scale(.95)' }, { transform: 'none' }], { duration: 2800, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'both' });
+
+      var t0 = 0, premier = 0, raf = 0;
+      function image(maintenant) {
+        if (fini) return;
+        var t = (maintenant - t0) / 1000, i, f, u, k, e;
+        vif.setTransform(1, 0, 0, 1, 0, 0);
+        vif.clearRect(0, 0, px, px);
+        for (i = premier; i < formes.length; i++) {
+          f = formes[i];
+          if (f.depart > t) break; // sorted by start: the rest have not begun
+          if (f.fige) continue;
+          u = (t - f.depart) / duree;
+          if (u >= 1) {
+            fige.drawImage(f.img, f.cx - f.l / 2, f.cy - f.h / 2);
+            f.fige = true;
+            if (i === premier) premier++;
+            continue;
+          }
+          k = Math.min(N - 1, Math.floor(u * N));
+          e = courbe[k];
+          vif.globalAlpha = Math.min(1, u / 0.22);
+          vif.setTransform(e * Math.cos(f.tour * (1 - e)), e * Math.sin(f.tour * (1 - e)), -e * Math.sin(f.tour * (1 - e)), e * Math.cos(f.tour * (1 - e)), f.cx, f.cy);
+          vif.drawImage(f.img, -f.l / 2, -f.h / 2);
+        }
+        while (premier < formes.length && formes[premier].fige) premier++;
+        if (premier < formes.length) raf = requestAnimationFrame(image);
+      }
+
+      requestAnimationFrame(function (maintenant) {
+        t0 = maintenant;
+        o.classList.add('joue');
+        raf = requestAnimationFrame(image);
+        plus(2.7, function () { vibre(12); });
+        plus(T.ouvre, function () { o.classList.add('ouvre'); vibre([6, 40, 14]); var v = document.getElementById('video-intro'); if (v) v.currentTime = 0; });
+        plus(T.descend, function () { racine.classList.add('splash-descend'); });
+        plus(T.nom, function () { racine.classList.add('splash-nom'); });
+        plus(T.fin, fin);
       });
     }
 
@@ -138,64 +158,8 @@ const src = asset('logo/sceau-paul-fournier.svg');
   .sc.ouvre .sc-scene { transform: scale(0.88); opacity: 0; }
   .sc-sceau { position: relative; width: min(76svh, 86vw); aspect-ratio: 1; }
   .sc:not(.joue) .sc-sceau { visibility: hidden; }
-  .sc-l { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; will-change: transform, opacity; }
-
-  /* ink and paper are the site's own */
-  .sc-anneaux, .sc-champ, .sc-lettres { fill: var(--encre); }
-  .sc-corde, .sc-monts, .sc-implant, .sc-chene, .sc-gentiane, .sc-parapente { fill: var(--fond); }
-  .sc-chene, .sc-gentiane { stroke: var(--fond); }
-
-  /* the easings: one to arrive and settle, one with a little give, one for lines */
-  .sc { --pose: cubic-bezier(0.16, 1, 0.3, 1); --ressort: cubic-bezier(0.34, 1.5, 0.64, 1); --trait: cubic-bezier(0.65, 0, 0.35, 1); }
-
-  /* 1. hairlines drawn round, the rings settle on them, the hairlines go */
-  .sc-guides .sc-arc { fill: none; stroke: var(--encre); stroke-width: 1.4; }
-  .sc-arc { stroke-dasharray: 1 1; stroke-dashoffset: 1; }
-  .sc.joue .sc-arc { animation: sc-arc var(--t) var(--trait) var(--d) both; }
-  @keyframes sc-arc { to { stroke-dashoffset: 0; } }
-  .sc.joue .sc-guides { animation: sc-efface 0.5s ease 1.05s both; }
-  @keyframes sc-efface { to { opacity: 0; } }
-  .sc.joue .sc-anneaux { animation: sc-anneaux 0.9s var(--pose) 0.7s both; }
-  @keyframes sc-anneaux { from { opacity: 0; transform: scale(1.035); } }
-
-  /* 2. the field opens from the centre */
-  .sc.joue .sc-champ { animation: sc-champ 0.95s var(--pose) 0.8s both; }
-  @keyframes sc-champ { from { transform: scale(0); } }
-
-  /* 3. the letters pop in while the band turns into place */
-  .sc.joue .sc-lettres { animation: sc-tourne 2.2s var(--pose) 0.9s both; }
-  @keyframes sc-tourne { from { transform: rotate(-16deg); } }
-  .sc-pop { transform-box: fill-box; transform-origin: center; }
-  .sc.joue .sc-pop { animation: sc-pop 0.6s var(--ressort) var(--d) both; }
-  @keyframes sc-pop { from { opacity: 0; transform: scale(0.2); } 40% { opacity: 1; } }
-
-  /* 4. the rope runs round: the arcs of its mask, above */
-
-  /* 5. the Puy rises from below, the implant comes down and seats */
-  .sc.joue .sc-monts { animation: sc-monte 1.1s var(--pose) 1.55s both; }
-  @keyframes sc-monte { from { clip-path: inset(100% 0 0 0); transform: translateY(5%); } to { clip-path: inset(0 0 0 0); } }
-  .sc.joue .sc-implant { animation: sc-descend 1s var(--ressort) 1.8s both; }
-  @keyframes sc-descend { from { opacity: 0; transform: translateY(-9%) scale(1.04); } 45% { opacity: 1; } }
-
-  /* the oak and the gentian are drawn as they grow, each bending up from its stem */
-  .sc-trace { stroke-width: 9; stroke-dasharray: 1 1; stroke-dashoffset: 1; fill-opacity: 0; }
-  .sc.joue .sc-trace { animation: sc-trace var(--t) cubic-bezier(0.45, 0, 0.2, 1) var(--d) both; }
-  @keyframes sc-trace {
-    0% { stroke-dashoffset: 1; fill-opacity: 0; stroke-opacity: 1; }
-    55% { fill-opacity: 0; }
-    65% { stroke-dashoffset: 0; stroke-opacity: 1; }
-    100% { stroke-dashoffset: 0; fill-opacity: 1; stroke-opacity: 0; }
-  }
-  .sc-chene { transform-origin: 41% 76%; }
-  .sc.joue .sc-chene { animation: sc-pousse-g 1.9s var(--pose) 1.9s both; }
-  @keyframes sc-pousse-g { from { transform: rotate(-7deg) scale(0.96); } }
-  .sc-gentiane { transform-origin: 64% 78%; }
-  .sc.joue .sc-gentiane { animation: sc-pousse-d 1.9s var(--pose) 2s both; }
-  @keyframes sc-pousse-d { from { transform: rotate(7deg) scale(0.96); } }
-
-  /* the paraglider glides in */
-  .sc.joue .sc-parapente { animation: sc-vol 1.5s var(--pose) 2.9s both; }
-  @keyframes sc-vol { from { opacity: 0; transform: translate(-7%, 3%); } }
+  .sc-toile { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .sc-champ { position: absolute; left: 15.33%; top: 15.43%; width: 69.24%; height: 69.24%; border-radius: 50%; background: var(--encre); will-change: transform; }
 
   .sc-passer { position: absolute; right: 16px; bottom: 12px; color: color-mix(in srgb, var(--encre) 80%, transparent); font-size: 0.82rem; transition: opacity 0.2s; }
   .sc.ouvre .sc-passer { opacity: 0; }
