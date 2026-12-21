@@ -79,13 +79,16 @@ const MOTS = {
     <link rel="expect" href="#fin-page" blocking="render" /> {/* first paint waits for the end-of-page scripts: the lines drawn, the content in place */}
     {ouverture && (
       <script is:inline>
-        // The opening plays once per visit, never for those who asked for less motion.
+        // Home page: its elements come in on every arrival (html.entree), after the opening of the seal, which plays once per visit.
+        // Neither for those who asked for less motion.
         (function () {
-          try { if (sessionStorage.getItem('ouverture')) return; sessionStorage.setItem('ouverture', '1'); } catch (e) { return; }
           if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-          document.documentElement.classList.add('splash');
+          var racine = document.documentElement;
+          racine.classList.add('entree');
+          try { if (sessionStorage.getItem('ouverture')) return; sessionStorage.setItem('ouverture', '1'); } catch (e) { return; }
+          racine.classList.add('splash');
           // safety: whatever happens, the page never stays hidden behind the opening
-          setTimeout(function () { document.documentElement.classList.remove('splash', 'splash-descend', 'splash-nom'); }, 8000);
+          setTimeout(function () { racine.classList.remove('splash'); }, 9000);
         })();
       </script>
     )}

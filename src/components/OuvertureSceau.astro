@@ -1,8 +1,11 @@
 ---
-// Opening, first visit only: Paul's seal crystallises from its centre.
-// A drop of ink opens into the black field, then every shape of the drawing (some 900) blooms in a wave,
-// by its distance from the centre, each on its own spring with a slight turn of its own. Then the screen splits to reveal the site.
-// For a fluid wave on any phone, each shape is drawn once into a small image, and the wave only moves those images on a canvas;
+// Opening, first visit only: Paul's seal assembles itself, calmly, in three movements.
+// 1. The outer rings are drawn round from the top, both ways at once.
+// 2. The name is set letter by letter, slowly enough to be read, then the title below.
+// 3. The black field opens, the rope border runs round it, and the engraving rises into place piece by piece:
+//    the Puy, the implant, the oak, the gentian, the paraglider. Only eased arrivals, no bounce, nothing that shakes.
+// Then the opening fades straight into the site, whose own elements come in (html.entree, in the global style sheet).
+// Each shape is drawn once into a small image and only those images move on a canvas, so it stays fluid on any phone;
 // a shape that has settled is painted for good into a second canvas and costs nothing more.
 // The seal is the vector trace of the validated logo (public/logo/sceau-paul-fournier.svg), fetched only when the opening plays.
 // Without JavaScript or with reduced motion, none of this exists and the page shows normally.
@@ -12,9 +15,7 @@ const passer = lang === 'fr' ? 'Passer' : 'Skip';
 const src = asset('logo/sceau-paul-fournier.svg');
 ---
 <div id="ouverture" class="sc" aria-hidden="true" data-src={src}>
-  <div class="sc-volet sc-haut"></div>
-  <div class="sc-volet sc-bas"></div>
-  <div class="sc-scene"><div class="sc-sceau"></div></div>
+  <div class="sc-sceau"></div>
   <span class="sc-passer">{passer}</span>
 </div>
 
@@ -25,147 +26,171 @@ const src = asset('logo/sceau-paul-fournier.svg');
     if (!racine.classList.contains('splash')) { o.remove(); return; }
 
     // Timeline, in seconds
-    var T = { vague: 0.25, etendue: 1.55, ouvre: 3.3, descend: 3.45, nom: 3.9, fin: 4.2 };
-    var CX = 511.5, CY = 512.5, RMAX = 470;
-    var fini = false, minuterie = [];
+    var T = {
+      anneaux: 0.1, anneauxDuree: 1.2,                        // the rings
+      haut: 0.75, bas: 1.75, lettre: 0.045, lettreDuree: 0.7, // the letters, one after the other
+      champ: 2.35, corde: 2.55,                               // the field and its rope
+      gravure: 2.75,                                          // the engraving rises in
+      sortie: 4.75, fondu: 0.7,                               // fade into the site
+    };
+    var CX = 511.5, CY = 512.5, fini = false, sorti = false, minuterie = [];
 
-    function fin() {
+    function retire() {
       if (fini) return;
       fini = true;
       minuterie.forEach(clearTimeout);
-      racine.classList.remove('splash', 'splash-descend', 'splash-nom');
       o.remove();
     }
+    // Into the site: the page's own entrance starts as the opening fades
+    function sortie(vite) {
+      if (sorti) return;
+      sorti = true;
+      var d = vite ? 0.3 : T.fondu;
+      o.classList.add('sort');
+      o.style.transitionDuration = d + 's';
+      racine.classList.remove('splash');
+      requestAnimationFrame(function () { requestAnimationFrame(function () { o.classList.add('fondu'); }); });
+      minuterie.push(setTimeout(retire, d * 1000 + 80));
+    }
     function plus(t, f) { minuterie.push(setTimeout(f, t * 1000)); }
-    function vibre(motif) {
-      if (navigator.vibrate && navigator.userActivation && navigator.userActivation.hasBeenActive) navigator.vibrate(motif);
-    }
-    // A real spring (stiffness, damping), sampled into a linear() curve, with the time it takes to settle
-    function ressort(k, c) {
-      var dt = 1 / 500, s = [], x = 0, v = 0, t = 0, n = 60, pts = [], i;
-      while (t < 4) {
-        v += (-k * (x - 1) - c * v) * dt; x += v * dt; t += dt; s.push(x);
-        if (t > 0.15 && Math.abs(x - 1) < 0.0006 && Math.abs(v) < 0.006) break;
-      }
-      for (i = 0; i <= n; i++) pts.push(i === 0 ? 0 : i === n ? 1 : +s[Math.min(s.length - 1, Math.round(s.length * i / n))].toFixed(4));
-      return { easing: 'linear(' + pts.join(',') + ')', duration: t * 1000 };
-    }
-    // the same pseudo-random turn for a shape on every visit
-    function hasard(x, y) { var h = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453; return h - Math.floor(h); }
+
+    // Easings: a soft arrival and a drawn line, nothing that overshoots
+    var arrivee = function (u) { return 1 - Math.pow(1 - u, 4); };
+    var trait = function (u) { return u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; };
 
     function monte(texte) {
-      if (fini) return;
+      if (sorti) return;
       var source = new DOMParser().parseFromString(texte, 'image/svg+xml').documentElement;
       var sceau = o.querySelector('.sc-sceau');
       var style = getComputedStyle(o), ENCRE = style.getPropertyValue('--encre').trim() || '#1b1916', PAPIER = style.getPropertyValue('--fond').trim() || '#f7f4ee';
-      var cote = sceau.clientWidth, dpr = Math.min(2, window.devicePixelRatio || 1), px = Math.round(cote * dpr), s = px / 1024;
+      var dpr = Math.min(2, window.devicePixelRatio || 1), px = Math.round(sceau.clientWidth * dpr), s = px / 1024;
 
       // the field: a plain circle the graphics card scales
       var champ = document.createElement('div');
       champ.className = 'sc-champ';
       sceau.appendChild(champ);
-      // two canvases: shapes that have settled are painted once into the first, shapes in motion are drawn each frame in the second
+      // settled shapes are painted once into the first canvas, shapes in motion are drawn each frame in the second
       var toile = function () { var c = document.createElement('canvas'); c.width = c.height = px; c.className = 'sc-toile'; sceau.appendChild(c); return c.getContext('2d'); };
       var fige = toile(), vif = toile();
 
-      // every shape, drawn once at full resolution into its own small image
-      var formes = [];
-      ['anneaux', 'haut', 'bas', 'corde', 'monts', 'implant', 'chene', 'gentiane', 'parapente'].forEach(function (id) {
-        var couleur = id === 'anneaux' || id === 'haut' || id === 'bas' ? ENCRE : PAPIER;
-        source.querySelectorAll('#' + id + ' path').forEach(function (p) {
-          var b = p.getAttribute('data-b').split(' ').map(Number), marge = 2;
-          var l = Math.ceil(b[2] * s) + 2 * marge, h = Math.ceil(b[3] * s) + 2 * marge;
-          var c = document.createElement('canvas'); c.width = l; c.height = h;
-          var x = c.getContext('2d');
-          x.setTransform(s * 0.125, 0, 0, -s * 0.125, -b[0] * s + marge, (1024 - b[1]) * s + marge);
-          x.fillStyle = couleur;
-          x.fill(new Path2D(p.getAttribute('d')));
-          var cx = b[0] + b[2] / 2, cy = b[1] + b[3] / 2;
-          formes.push({ img: c, l: l, h: h, cx: cx * s, cy: cy * s, r: Math.min(1, Math.hypot(cx - CX, cy - CY) / RMAX), tour: (hasard(cx, cy) - 0.5) * 70 * Math.PI / 180 });
+      // a set of paths drawn once at full resolution into a small image
+      function image(paths, couleur) {
+        var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, marge = 2;
+        paths.forEach(function (p) { var b = p.getAttribute('data-b').split(' ').map(Number); x0 = Math.min(x0, b[0]); y0 = Math.min(y0, b[1]); x1 = Math.max(x1, b[0] + b[2]); y1 = Math.max(y1, b[1] + b[3]); });
+        var l = Math.ceil((x1 - x0) * s) + 2 * marge, h = Math.ceil((y1 - y0) * s) + 2 * marge;
+        var c = document.createElement('canvas'); c.width = l; c.height = h;
+        var x = c.getContext('2d');
+        x.setTransform(s * 0.125, 0, 0, -s * 0.125, -x0 * s + marge, (1024 - y0) * s + marge);
+        x.fillStyle = couleur;
+        paths.forEach(function (p) { x.fill(new Path2D(p.getAttribute('d'))); });
+        var cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+        return { img: c, l: l, h: h, cx: cx * s, cy: cy * s, sx: cx, sy: cy };
+      }
+      var chemins = function (id) { return Array.prototype.slice.call(source.querySelectorAll('#' + id + ' path')); };
+      var pieces = [];
+
+      // 1. the rings, each drawn round from the top both ways (a widening wedge lets it through)
+      chemins('anneaux').forEach(function (p, i) {
+        var f = image([p], ENCRE);
+        f.mode = 'arc'; f.debut = T.anneaux + i * 0.14; f.duree = T.anneauxDuree;
+        pieces.push(f);
+      });
+      // 2. the letters, in reading order: each slides in a little towards the centre as it appears
+      [['haut', T.haut, function (a, b) { return a.angle - b.angle; }], ['bas', T.bas, function (a, b) { return b.angle - a.angle; }]].forEach(function (ligne) {
+        chemins(ligne[0]).map(function (p) { var f = image([p], ENCRE); f.angle = Math.atan2(f.sy - CY, f.sx - CX); return f; })
+          .sort(ligne[2]).forEach(function (f, i) {
+            f.mode = 'lettre'; f.debut = ligne[1] + i * T.lettre; f.duree = T.lettreDuree;
+            f.dx = Math.cos(f.angle) * 14 * s; f.dy = Math.sin(f.angle) * 14 * s;
+            pieces.push(f);
+          });
+      });
+      // 3. the rope border, drawn round like the rings; then the engraving, each part rising into place in its turn
+      var corde = image(chemins('corde'), PAPIER);
+      corde.mode = 'arc'; corde.debut = T.corde; corde.duree = 1.1;
+      pieces.push(corde);
+      [['monts', 0, 0.55, 1], ['implant', 0.25, 0.5, -1], ['chene', 0.45, 0.65, 1], ['gentiane', 0.5, 0.65, 1], ['parapente', 1.05, 0, 1]].forEach(function (g) {
+        var formes = chemins(g[0]).map(function (p) { return image([p], PAPIER); });
+        formes.sort(function (a, b) { return g[3] * (b.sy - a.sy); }); // from the bottom up, the implant from the top down
+        formes.forEach(function (f, i) {
+          f.mode = 'monte'; f.debut = T.gravure + g[1] + g[2] * i / Math.max(1, formes.length - 1); f.duree = 0.9;
+          pieces.push(f);
         });
       });
-      formes.forEach(function (f) { f.depart = T.vague + T.etendue * Math.pow(f.r, 1.15); });
-      formes.sort(function (a, b) { return a.depart - b.depart; });
+      pieces.sort(function (a, b) { return a.debut - b.debut; });
 
-      // the spring every shape follows, sampled once
-      var dt = 1 / 500, courbe = [], x = 0, v = 0, t = 0;
-      while (t < 3) { v += (-190 * (x - 1) - 19 * v) * dt; x += v * dt; t += dt; courbe.push(x); if (t > 0.15 && Math.abs(x - 1) < 0.0006 && Math.abs(v) < 0.006) break; }
-      var duree = t, N = courbe.length;
+      champ.animate([{ transform: 'scale(0)' }, { transform: 'none' }], { delay: T.champ * 1000, duration: 1100, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'both' });
 
-      var depart = ressort(95, 13);
-      champ.animate([{ transform: 'scale(0)' }, { transform: 'none' }], { delay: 40, easing: depart.easing, duration: depart.duration, fill: 'both' });
-      sceau.animate([{ transform: 'scale(.95)' }, { transform: 'none' }], { duration: 2800, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'both' });
-
-      var t0 = 0, premier = 0, raf = 0;
-      function image(maintenant) {
-        if (fini) return;
-        var t = (maintenant - t0) / 1000, i, f, u, k, e;
-        vif.setTransform(1, 0, 0, 1, 0, 0);
-        vif.clearRect(0, 0, px, px);
-        for (i = premier; i < formes.length; i++) {
-          f = formes[i];
-          if (f.depart > t) break; // sorted by start: the rest have not begun
-          if (f.fige) continue;
-          u = (t - f.depart) / duree;
-          if (u >= 1) {
-            fige.drawImage(f.img, f.cx - f.l / 2, f.cy - f.h / 2);
-            f.fige = true;
-            if (i === premier) premier++;
-            continue;
-          }
-          k = Math.min(N - 1, Math.floor(u * N));
-          e = courbe[k];
-          vif.globalAlpha = Math.min(1, u / 0.22);
-          vif.setTransform(e * Math.cos(f.tour * (1 - e)), e * Math.sin(f.tour * (1 - e)), -e * Math.sin(f.tour * (1 - e)), e * Math.cos(f.tour * (1 - e)), f.cx, f.cy);
+      function dessine(f, e) {
+        if (f.mode === 'arc') {
+          // a wedge from the top, opening both ways
+          var ouvert = Math.PI * e;
+          vif.save();
+          vif.beginPath();
+          vif.moveTo(CX * s, CY * s);
+          vif.arc(CX * s, CY * s, 520 * s, -Math.PI / 2 - ouvert, -Math.PI / 2 + ouvert);
+          vif.closePath();
+          vif.clip();
+          vif.drawImage(f.img, f.cx - f.l / 2, f.cy - f.h / 2);
+          vif.restore();
+        } else if (f.mode === 'lettre') {
+          vif.globalAlpha = Math.min(1, e * 1.4);
+          vif.drawImage(f.img, f.cx - f.l / 2 + f.dx * (1 - e), f.cy - f.h / 2 + f.dy * (1 - e));
+          vif.globalAlpha = 1;
+        } else {
+          var k = 0.94 + 0.06 * e;
+          vif.globalAlpha = Math.min(1, e * 1.25);
+          vif.setTransform(k, 0, 0, k, f.cx, f.cy + 16 * s * (1 - e));
           vif.drawImage(f.img, -f.l / 2, -f.h / 2);
+          vif.setTransform(1, 0, 0, 1, 0, 0);
+          vif.globalAlpha = 1;
         }
-        while (premier < formes.length && formes[premier].fige) premier++;
-        if (premier < formes.length) raf = requestAnimationFrame(image);
+      }
+      var t0 = 0, premier = 0;
+      function frame(maintenant) {
+        if (fini) return;
+        var t = (maintenant - t0) / 1000, i, f, u;
+        vif.clearRect(0, 0, px, px);
+        for (i = premier; i < pieces.length; i++) {
+          f = pieces[i];
+          if (f.debut > t) break; // sorted by start: the rest have not begun
+          if (f.fige) continue;
+          u = (t - f.debut) / f.duree;
+          if (u >= 1) { fige.drawImage(f.img, f.cx - f.l / 2, f.cy - f.h / 2); f.fige = true; continue; }
+          dessine(f, f.mode === 'arc' ? trait(u) : arrivee(u));
+        }
+        while (premier < pieces.length && pieces[premier].fige) premier++;
+        if (premier < pieces.length) requestAnimationFrame(frame);
       }
 
       requestAnimationFrame(function (maintenant) {
         t0 = maintenant;
         o.classList.add('joue');
-        raf = requestAnimationFrame(image);
-        plus(2.7, function () { vibre(12); });
-        plus(T.ouvre, function () { o.classList.add('ouvre'); vibre([6, 40, 14]); var v = document.getElementById('video-intro'); if (v) v.currentTime = 0; });
-        plus(T.descend, function () { racine.classList.add('splash-descend'); });
-        plus(T.nom, function () { racine.classList.add('splash-nom'); });
-        plus(T.fin, fin);
+        requestAnimationFrame(frame);
+        plus(T.sortie, function () { sortie(false); });
       });
     }
 
     // The seal is fetched now; if it is slow to come, there is no opening rather than a long wait
-    var trop = setTimeout(fin, 1800);
+    var trop = setTimeout(function () { sortie(true); }, 1800);
     fetch(o.dataset.src).then(function (r) { return r.ok ? r.text() : Promise.reject(); })
-      .then(function (texte) { clearTimeout(trop); try { monte(texte); } catch (e) { fin(); } }, fin);
+      .then(function (texte) { clearTimeout(trop); try { monte(texte); } catch (e) { sortie(true); } }, function () { sortie(true); });
 
-    o.addEventListener('click', function () { if (window.haptique) haptique(10); fin(); });
-    addEventListener('keydown', fin, { once: true });
+    o.addEventListener('click', function () { if (window.haptique) haptique(10); sortie(true); });
+    addEventListener('keydown', function () { sortie(true); }, { once: true });
   })();
 </script>
 
 <style is:global>
   .sc { display: none; }
   html.splash { overflow: hidden; }
-  html.splash .sc { display: grid; place-items: center; position: fixed; inset: 0; z-index: 25; cursor: pointer; overflow: hidden; }
-  .sc-volet { position: absolute; left: 0; right: 0; height: calc(50% + 1px); background: var(--fond); transition: transform 0.7s cubic-bezier(0.76, 0, 0.24, 1); }
-  .sc-haut { top: 0; }
-  .sc-bas { bottom: 0; }
-  .sc.ouvre .sc-haut { transform: translateY(-101%); }
-  .sc.ouvre .sc-bas { transform: translateY(101%); }
-  .sc-scene { position: relative; transition: transform 0.7s cubic-bezier(0.7, 0, 0.84, 0), opacity 0.45s ease-in; }
-  .sc.ouvre .sc-scene { transform: scale(0.88); opacity: 0; }
-  .sc-sceau { position: relative; width: min(76svh, 86vw); aspect-ratio: 1; }
+  html.splash .sc, .sc.sort { display: grid; place-items: center; position: fixed; inset: 0; z-index: 100; cursor: pointer; overflow: hidden; background: var(--fond); }
+  .sc.sort { pointer-events: none; transition: opacity 0.7s ease; }
+  .sc.fondu { opacity: 0; }
+  .sc-sceau { position: relative; width: min(76svh, 86vw); aspect-ratio: 1; transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1); }
+  .sc.fondu .sc-sceau { transform: scale(1.03); }
   .sc:not(.joue) .sc-sceau { visibility: hidden; }
   .sc-toile { position: absolute; inset: 0; width: 100%; height: 100%; }
   .sc-champ { position: absolute; left: 15.33%; top: 15.43%; width: 69.24%; height: 69.24%; border-radius: 50%; background: var(--encre); will-change: transform; }
-
   .sc-passer { position: absolute; right: 16px; bottom: 12px; color: color-mix(in srgb, var(--encre) 80%, transparent); font-size: 0.82rem; transition: opacity 0.2s; }
-  .sc.ouvre .sc-passer { opacity: 0; }
-  /* the header eases down */
-  html.splash .tete { transform: translateY(-100%); }
-  html.splash-descend .tete { transform: none; transition: transform 0.7s cubic-bezier(0.16, 0.84, 0.3, 1); }
-  html.splash .accueil-nom { visibility: hidden; }
-  html.splash-nom .accueil-nom { visibility: visible; }
+  .sc.sort .sc-passer { opacity: 0; }
 </style>
