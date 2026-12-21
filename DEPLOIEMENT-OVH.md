@@ -25,7 +25,7 @@
 - [ ] **Tarifs des principaux actes** dans `src/config.ts` (`tarifs`) : obligatoires sur le site (arrêté du 30 mai 2018).
 - [ ] E-mail du cabinet, assureur RCP et zone couverte, horaires (`src/config.ts`).
 - [ ] Logo définitif.
-- [ ] Après le premier déploiement OVH : couper la démo GitHub Pages (Settings > Pages > Unpublish, et supprimer `.github/workflows/demo.yml`), sinon une seconde copie du site reste publique.
+- [x] Démo GitHub Pages coupée et `.github/workflows/demo.yml` supprimé (21/12/2026), après le premier déploiement OVH.
 
 ## 1. Hébergement
 

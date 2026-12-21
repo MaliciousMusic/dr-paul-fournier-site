@@ -8,7 +8,10 @@ const regles = blocs.map((b) => {
   const [chemin, ...lignes] = b.split('\n');
   const entetes = lignes.map((l) => l.trim()).filter(Boolean).map((l) => {
     const i = l.indexOf(':');
-    return `  Header always set ${l.slice(0, i).trim()} "${l.slice(i + 1).trim().replace(/"/g, '\\"')}"`;
+    const nom = l.slice(0, i).trim();
+    // OVH's own Expires module adds a second, 15-minute Cache-Control to pictures: ours replaces it
+    const avant = nom === 'Cache-Control' ? '  Header unset Cache-Control\n  Header unset Expires\n' : '';
+    return avant + `  Header always set ${nom} "${l.slice(i + 1).trim().replace(/"/g, '\\"')}"`;
   });
   if (chemin.trim() === '/*') return entetes.join('\n');
   // /_astro/*, /*.webp, /topo.svg: a path pattern becomes a regular expression on the request

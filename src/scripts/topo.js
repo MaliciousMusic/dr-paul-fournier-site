@@ -92,7 +92,7 @@
     }
     function marche() {
       cancelAnimationFrame(id);
-      if (vu && !document.hidden && !calme.matches) id = requestAnimationFrame(boucle);
+      if (vu && lance && !document.hidden && !calme.matches) id = requestAnimationFrame(boucle);
     }
     function premier() {
       if (pret) return; pret = true;
@@ -104,7 +104,14 @@
     new ResizeObserver(function () { if (!pret) return; taille(); dessine(maintenant()); }).observe(toile);
     document.addEventListener('visibilitychange', marche);
     calme.addEventListener('change', marche);
+    attente.push(marche);
   }
+
+  // The swell only starts once the page has loaded and settled: the lines move so slowly that the first seconds look the same still,
+  // and the loading phone keeps its whole processor for the page itself
+  var lance = false, attente = [];
+  function lancer() { setTimeout(function () { lance = true; attente.forEach(function (f) { f(); }); }, 2500); }
+  if (document.readyState === 'complete') lancer(); else addEventListener('load', lancer);
 
   // The windows in view are drawn now, before the first paint; the others when they come into view
   var toiles = [].slice.call(document.querySelectorAll('canvas.topo-anim'));
