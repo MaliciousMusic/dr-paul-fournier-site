@@ -703,3 +703,9 @@ html.entree:not(.splash) .accueil-cta .btn + .btn { animation-delay: 0.5s; }
   .tete-claire .burger:hover { background: var(--encre); color: var(--fond); border-color: var(--encre); }
   .tete-claire:not(.hors-photo):not(:has(details[open])) .burger:hover { background: var(--os); color: var(--encre); border-color: var(--os); }
 }
+/* the referral button: on a computer, hovering it unfolds the address after a colon, for those whose computer opens no mail app */
+.mail-plus { display: inline-grid; grid-template-columns: 0fr; vertical-align: bottom; transition: grid-template-columns 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.mail-plus > span { overflow: hidden; white-space: nowrap; }
+.mail-adr { text-transform: none; letter-spacing: 0.02em; }
+@media (hover: hover) { .btn-mail:is(:hover, :focus-visible) .mail-plus { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .mail-plus { transition: none; } }

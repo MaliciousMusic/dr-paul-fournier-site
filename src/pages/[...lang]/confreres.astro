@@ -18,7 +18,17 @@ const C = {
     commentT: 'Comment ça se passe',
     comment: ['Vous contactez le Dr Fournier en décrivant le cas', 'Il vous répond et organise la prise en charge', 'Votre patient vous revient, avec un compte rendu'],
     secret: 'Pas de nom ni de document identifiant le patient dans un e-mail classique. Pour transmettre un dossier, passez par une messagerie sécurisée de santé.',
-    ecrire: 'Envoyez-nous un e-mail', sujet: 'Adressage d’un patient',
+    ecrire: 'Envoyez-nous un e-mail', deux: '\u00a0: ', sujet: 'Adressage d’un patient',
+    corps: [
+      'Bonjour Docteur Fournier,', '',
+      'Je souhaite vous adresser un patient.', '',
+      'Praticien qui adresse',
+      '- Nom :', '- Cabinet et ville :', '- Téléphone :', '',
+      'Le patient (sans nom ni donnée identifiante, secret médical)',
+      '- Âge :', '- Motif de l’adressage :', '- Acte envisagé :', '- Antécédents utiles :', '- Degré d’urgence :', '',
+      'Le dossier (radiographies, compte rendu) suivra par messagerie sécurisée de santé.', '',
+      'Bien confraternellement,',
+    ],
   },
   en: {
     seo: `Refer a patient to Dr Paul Fournier, ${PRATICIEN.ville}`, desc: `Dentists and physicians: refer a patient to Dr Paul Fournier in ${PRATICIEN.ville}, France (implants, grafts, wisdom teeth, general anaesthesia).`,
@@ -29,17 +39,28 @@ const C = {
     commentT: 'How it works',
     comment: ['You contact Dr Fournier describing the case', 'He answers and arranges the treatment', 'Your patient returns to you, with a report'],
     secret: 'No patient name or identifying document in a regular e-mail. To send a file, use a secure health messaging service.',
-    ecrire: 'Send us an e-mail', sujet: 'Patient referral',
+    ecrire: 'Send us an e-mail', deux: ': ', sujet: 'Patient referral',
+    corps: [
+      'Dear Dr Fournier,', '',
+      'I would like to refer a patient to you.', '',
+      'Referring practitioner',
+      '- Name:', '- Practice and town:', '- Phone:', '',
+      'The patient (no name or identifying detail, medical confidentiality)',
+      '- Age:', '- Reason for referral:', '- Treatment considered:', '- Relevant medical history:', '- Urgency:', '',
+      'The file (X-rays, report) will follow through a secure health messaging service.', '',
+      'Kind regards,',
+    ],
   },
 }[lang];
 // The referral goes by e-mail (PRATICIEN.email in config.ts: REQUIRED before going live)
-const mail = `mailto:${PRATICIEN.email}?subject=${encodeURIComponent(C.sujet)}`;
+// subject and a referral form already in the body; line breaks as CRLF, as mailto asks
+const mail = `mailto:${PRATICIEN.email}?subject=${encodeURIComponent(C.sujet)}&body=${encodeURIComponent(C.corps.join('\r\n'))}`;
 const libelle = C.ecrire;
 const ld = [fil(Astro.site!, lang, [{ nom: t.accueil, chemin: '' }, { nom: t.adresser, chemin: 'confreres' }])];
 ---
 <Base lang={lang} titre={C.seo} description={C.desc} chemin="confreres" ld={ld}>
   <TetePage lang={lang} titre={t.adresser} chapo={C.chapo} sur={C.sur}>
-    <div class="actions"><a class="btn btn-plein" href={mail}>{libelle}</a></div>
+    <div class="actions"><a class="btn btn-plein btn-mail" href={mail}><span>{libelle}<span class="mail-plus" aria-hidden="true"><span>{C.deux}<span class="mail-adr">{PRATICIEN.email}</span></span></span></span></a></div>
   </TetePage>
   <section class="section">
     <div class="large split">
