@@ -15,6 +15,7 @@ const passer = lang === 'fr' ? 'Passer' : 'Skip';
 const src = asset('logo/sceau-paul-fournier.svg');
 ---
 <div id="ouverture" class="sc" aria-hidden="true" data-src={src}>
+  <canvas class="topo-anim sc-topo" data-vite></canvas> {/* the moving contour lines already behind the seal: drawn by src/scripts/topo.js, which starts this one at once */}
   <div class="sc-sceau"></div>
   <span class="sc-passer">{passer}</span>
 </div>
@@ -189,6 +190,7 @@ const src = asset('logo/sceau-paul-fournier.svg');
   .sc-sceau { position: relative; width: min(76svh, 86vw); aspect-ratio: 1; transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1); }
   .sc.fondu .sc-sceau { transform: scale(1.03); }
   .sc:not(.joue) .sc-sceau { visibility: hidden; }
+  .sc-topo { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
   .sc-toile { position: absolute; inset: 0; width: 100%; height: 100%; }
   .sc-champ { position: absolute; left: 15.33%; top: 15.43%; width: 69.24%; height: 69.24%; border-radius: 50%; background: var(--encre); will-change: transform; }
   .sc-passer { position: absolute; right: 16px; bottom: 12px; color: color-mix(in srgb, var(--encre) 80%, transparent); font-size: 0.82rem; transition: opacity 0.2s; }

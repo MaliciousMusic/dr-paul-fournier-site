@@ -39,6 +39,7 @@
     var ctx = toile.getContext('2d');
     if (!ctx) return;
     var tete = !!toile.closest('.tete');
+    var vite = 'vite' in toile.dataset; // the opening screen: its swell moves from the first frame
     var encre = 'color-mix(in srgb, ' + (getComputedStyle(toile).getPropertyValue('--encre').trim() || '#1b1916') + ' 20%, transparent)';
     var l = 0, h = 0, nx = 0, ny = 0, z, cx, sx, cy, sy;
 
@@ -92,7 +93,7 @@
     }
     function marche() {
       cancelAnimationFrame(id);
-      if (vu && lance && !document.hidden && !calme.matches) id = requestAnimationFrame(boucle);
+      if (vu && (lance || vite) && !document.hidden && !calme.matches) id = requestAnimationFrame(boucle);
     }
     function premier() {
       if (pret) return; pret = true;

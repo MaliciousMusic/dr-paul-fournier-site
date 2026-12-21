@@ -13,9 +13,9 @@
 | SPF | `v=spf1 include:mx.ovh.com -all` | OK |
 | DKIM | `ovhmo-selector-1._domainkey` (CNAME vers OVH) | OK |
 | Autodiscover | SRV + CNAME vers mailconfig.ovh.net | OK |
-| DMARC | aucun | **À ajouter** |
-| CAA | aucun | **À ajouter** |
-| DNSSEC | non activé (pas de DS) | **À activer** |
+| DMARC | `v=DMARC1; p=quarantine; adkim=s; aspf=s` (21/12/2026) | OK, passer à `p=reject` fin janvier 2027 |
+| CAA | `0 issue "letsencrypt.org"` (21/12/2026) | OK |
+| DNSSEC | activé, DS publié chez l'AFNIC (vérifié le 21/12/2026) | OK |
 
 ## 0. Avant la mise en ligne (bloquant)
 
