@@ -698,3 +698,8 @@ html.entree:not(.splash) .accueil-cta .btn { animation: entre-monte 0.9s cubic-b
 html.entree:not(.splash) .accueil-cta .btn + .btn { animation-delay: 0.5s; }
 /* the stamp hangs below the header: when the header slides away, it goes far enough to take the whole stamp off screen */
 .tete-claire.cachee { transform: translateY(calc(-100% - 14px - clamp(118px, 14vw, 200px))); }
+/* the menu button pressed or hovered on the home page: always a readable inversion, never bone on bone */
+@media (hover: hover) {
+  .tete-claire .burger:hover { background: var(--encre); color: var(--fond); border-color: var(--encre); }
+  .tete-claire:not(.hors-photo):not(:has(details[open])) .burger:hover { background: var(--os); color: var(--encre); border-color: var(--os); }
+}
