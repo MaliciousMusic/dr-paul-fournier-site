@@ -48,7 +48,7 @@ const MOTS = {
       <link rel="alternate" hreflang="en" href={alt('en')} />
       <link rel="alternate" hreflang="x-default" href={alt('fr')} />
     </>}
-    <link rel="icon" href={asset('favicon.svg')} type="image/svg+xml" />
+    <link rel="icon" href={asset('favicon-48.png')} type="image/png" sizes="48x48" />
     <link rel="icon" href={asset('favicon-192.png')} type="image/png" sizes="192x192" />
     <link rel="apple-touch-icon" href={asset('apple-touch-icon.png')} />
     <meta name="theme-color" content="#f7f4ee" />
@@ -123,7 +123,8 @@ const MOTS = {
   <body>
     <a class="saut" href="#contenu">{t.skip}</a>
     <header class:list={["tete", { topo: !ouverture, "tete-claire": ouverture }]}> {/* home: see-through over the photo, no contour lines */}
-      {!ouverture && <Topo id="tete" />} {/* other pages: the moving contour lines behind the whole header, the two calls included */}
+      {!ouverture && <Topo id="tete" />}
+      {ouverture && <span class="tampon" style={`--masque:url(${asset('logo/sceau-masque.webp')})`} aria-hidden="true"></span>} {/* home: the seal as a big stamp in the corner, under the calls, there to be seen only */} {/* other pages: the moving contour lines behind the whole header, the two calls included */}
       <div class="tete-haut">
         <div class="tete-in">
           <a class="marque" href={href(lang)}><Logo /><span class="marque-nom">{PRATICIEN.nom}<small class="marque-titre">{PRATICIEN.titre[lang]}</small></span></a>
@@ -144,6 +145,12 @@ const MOTS = {
         <a class="btn" href={href(lang, 'confreres')}><span class="cta-in"><svg class="cta-tel" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/><path d="M9 14h6m-2.5-2.5L15 14l-2.5 2.5"/></svg>{t.adresser}</span></a>
       </div>
     </header>
+    {ouverture && (
+      <div class="sous-tete accueil-cta"> {/* home: the two calls at the foot of the photo, just above the treatments band; the header's pair is hidden while over the photo */}
+        <a class="btn" href={appel}><span class="cta-in"><svg class="cta-tel" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h3.5L11 8 8.5 9.5c1 2.5 3.5 5 6 6L16 13l5 1.500V18c0 1.500-1 3-3 3C10 21 3 14 3 6c0-1.500 1.500-3 3-3Z" /></svg>{t.appelerCourt}</span></a>
+        <a class="btn" href={href(lang, 'confreres')}><span class="cta-in"><svg class="cta-tel" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/><path d="M9 14h6m-2.5-2.5L15 14l-2.5 2.5"/></svg>{t.adresser}</span></a>
+      </div>
+    )}
     <script>
       // Header: slides away while reading down, comes back as soon as the reader scrolls up, always there near the top or with the menu open.
       {
@@ -189,7 +196,7 @@ const MOTS = {
         document.addEventListener('click', (e) => { if (!menu.contains(e.target as Node)) fermer(); });
         document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu.open) { fermer(); bouton.focus(); } });
       }
-      // The logo, pressed, screws its implant in before going home; on the home page itself it only brings the top back
+      // The logo, pressed, turns a little as it is set down before going home; on the home page itself it only brings the top back
       const marque = document.querySelector<HTMLAnchorElement>('a.marque');
       const logo = marque?.querySelector('.logo');
       marque?.addEventListener('click', (e) => {

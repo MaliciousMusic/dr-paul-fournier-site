@@ -69,13 +69,11 @@ p, li, dd, td, th, label { overflow-wrap: break-word; }
 .marque { display: flex; align-items: center; gap: 12px; text-decoration: none; font-size: 1.02rem; letter-spacing: 0.08em; color: var(--encre); white-space: nowrap; }
 .marque-nom { line-height: 1.2; }
 .marque-titre { display: block; font-size: 0.7em; letter-spacing: 0.12em; opacity: 0.85; }
-.logo { flex: none; width: auto; height: 46px; }
-/* the logo pressed: the screw lifts a little and screws back in, its thread climbing past */
-.logo .logo-vis, .logo .logo-filets { transform-box: view-box; }
-.logo.visse .logo-vis { animation: logo-vis 0.56s cubic-bezier(0.3, 0, 0.2, 1); }
-.logo.visse .logo-filets { animation: logo-filets 0.14s linear 4; }
-@keyframes logo-vis { 18% { transform: translateY(-18px); } }
-@keyframes logo-filets { to { transform: translateY(-26px); } }
+.logo { position: relative; flex: none; display: block; height: 46px; aspect-ratio: 1; border-radius: 50%; background: var(--fond); }
+.logo-encre { position: absolute; inset: 0; background: var(--encre); -webkit-mask: var(--masque) center / contain no-repeat; mask: var(--masque) center / contain no-repeat; }
+/* the logo pressed: the seal turns a little as it is set down */
+.logo.visse { animation: logo-pose 0.56s cubic-bezier(0.3, 0, 0.2, 1); }
+@keyframes logo-pose { 35% { transform: scale(0.88) rotate(-14deg); } }
 .nav { display: flex; gap: clamp(14px, 1.5vw, 24px); margin-left: auto; align-items: center; }
 .nav a { display: inline-block; color: var(--encre); text-align: center; text-decoration: none; font-size: 0.84rem; letter-spacing: 0.07em; padding: 3px 0; white-space: nowrap; transition: font-weight 0.12s ease; }
 .nav a:hover, .nav a:focus-visible, .nav a[aria-current='page'] { font-weight: 600; }
@@ -342,8 +340,6 @@ svg.topo-fond:has(+ .topo-anim.vivant) { display: none; }
 .tete.cachee { transform: translateY(calc(-100% - 2px)); }
 @media (prefers-reduced-motion: reduce) { .tete { transition: none; } }
 
-/* the logo follows the palette: ink teeth, paper outline */
-.logo > g { fill: var(--encre); stroke: var(--fond); }
 
 /* ---------- Type scale ----------
    Seven steps, each about 1.3 to 1.5 times the one below, fluid between phone and wide screen.
@@ -631,7 +627,8 @@ html::-webkit-scrollbar, body::-webkit-scrollbar, *::-webkit-scrollbar { display
 .fond-cmd { z-index: 2; }
 .tete-claire:not(.hors-photo):not(:has(details[open])) { --os: var(--fond); }
 .tete-claire:not(.hors-photo):not(:has(details[open])) :is(.marque, .nav a, .burger) { color: var(--os); }
-.tete-claire:not(.hors-photo):not(:has(details[open])) .logo g { fill: var(--os); stroke: transparent; }
+.tete-claire:not(.hors-photo):not(:has(details[open])) .logo { background: transparent; }
+.tete-claire:not(.hors-photo):not(:has(details[open])) .logo-encre { background: var(--os); }
 .tete-claire:not(.hors-photo):not(:has(details[open])) .burger { background: transparent; border-color: var(--os); }
 .tete-claire:not(.hors-photo):not(:has(details[open])) .sous-tete .btn,
 .tete-claire:not(.hors-photo):not(:has(details[open])) .sous-tete .btn + .btn { background: var(--os); color: var(--encre); border-color: var(--os); } /* the two calls: filled bone, dark text */
@@ -679,3 +676,23 @@ html.entree:not(.splash) .tete-claire .nav a:nth-child(n + 8) { animation-delay:
 html.entree:not(.splash) .tete-claire .sous-tete .btn { animation: entre-monte 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.6s backwards; }
 html.entree:not(.splash) .tete-claire .sous-tete .btn + .btn { animation-delay: 0.72s; }
 html.entree:not(.splash) #defile { animation: entre-monte 1s cubic-bezier(0.16, 1, 0.3, 1) 0.8s backwards; }
+
+/* Home: the seal as a big stamp in the top corner, whole within the frame, slightly askew, under the calls; not a link.
+   Over the photo it stands in for the name and the small logo, which come back once the header leaves the photo,
+   and the two calls sit at the foot of the photo, just above the treatments band, instead of under the header. */
+.tampon { position: absolute; z-index: 0; left: var(--bord); top: 14px; width: clamp(118px, 14vw, 200px); aspect-ratio: 1; background: var(--fond); -webkit-mask: var(--masque) center / contain no-repeat; mask: var(--masque) center / contain no-repeat; rotate: -7deg; pointer-events: none; transition: opacity 0.3s ease; }
+.tete-claire .tete-haut { position: relative; z-index: 1; }
+.tete-claire.hors-photo .tampon { opacity: 0; }
+.tete-claire:not(.hors-photo) .marque, .tete-claire:not(.hors-photo):not(:has(details[open])) .sous-tete { visibility: hidden; }
+/* menu open on the home page: the stamp leaves the corner, the menu shows only its categories */
+.tampon { transition: opacity 0.3s ease; }
+.tete-claire:not(.hors-photo):has(details[open]) .tampon { opacity: 0; }
+.accueil-cta { position: absolute; z-index: 3; left: 0; right: 0; top: calc(100svh - var(--defile-h)); translate: 0 -100%; padding: 0 var(--bord) 12px; }
+.accueil-cta .btn, .accueil-cta .btn + .btn { background: var(--fond); color: var(--encre); border: var(--trait) solid var(--fond); }
+.accueil-cta .btn:hover, .accueil-cta .btn:focus-visible { background: var(--encre); color: var(--fond); border-color: var(--encre); }
+html.entree:not(.splash) .tampon { animation: entre-tampon 1.1s cubic-bezier(0.16, 1, 0.3, 1) 0.15s backwards; }
+@keyframes entre-tampon { from { opacity: 0; transform: scale(1.2); } }
+html.entree:not(.splash) .accueil-cta .btn { animation: entre-monte 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.6s backwards; }
+html.entree:not(.splash) .accueil-cta .btn + .btn { animation-delay: 0.72s; }
+/* the stamp hangs below the header: when the header slides away, it goes far enough to take the whole stamp off screen */
+.tete-claire.cachee { transform: translateY(calc(-100% - 14px - clamp(118px, 14vw, 200px))); }
