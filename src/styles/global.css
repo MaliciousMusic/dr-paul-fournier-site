@@ -49,6 +49,7 @@ p, li, dd, td, th, label { overflow-wrap: break-word; }
 .large { margin-inline: var(--bord); }
 .section { padding: clamp(28px, 4vw, 56px) 0; }
 .chapo { font-size: 1rem; max-width: 66ch; }
+.accueil-intro .chapo { max-width: none; } /* home: the text runs the full width, under the photo */
 .etroit { max-width: 78ch; }
 .note { font-size: 0.84rem; opacity: 0.72; }
 .sur { display: block; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.14em; }

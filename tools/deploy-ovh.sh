@@ -23,10 +23,19 @@ test -f dist/.htaccess && test -f dist/index.html && test -f dist/404.html
 grep -q 'noindex' dist/index.html && { echo "dist is still a draft (noindex): stop"; exit 1; }
 
 command -v lftp >/dev/null || { echo "lftp is needed: sudo apt install lftp"; exit 1; }
-lftp -u "$OVH_SFTP_USER" "sftp://$OVH_SFTP_HOST" -e "
+# the password is typed in a small window when there is one (a terminal shows nothing while typing), else lftp asks for it;
+# it only lives in lftp's own environment: never written, never shown
+ACCES=()
+if [ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ] && command -v zenity >/dev/null; then
+  LFTP_PASSWORD=$(zenity --password --title="Mot de passe SFTP OVH ($OVH_SFTP_USER)") || { echo "Cancelled: nothing sent"; exit 1; }
+  [ -n "$LFTP_PASSWORD" ] || { echo "Empty password: nothing sent"; exit 1; }
+  export LFTP_PASSWORD; ACCES=(--env-password)
+fi
+lftp "${ACCES[@]}" -u "$OVH_SFTP_USER" "sftp://$OVH_SFTP_HOST" -e "
   set sftp:auto-confirm no; set net:max-retries 2;
   mirror --reverse --delete --verbose --parallel=4 --exclude-glob _headers --exclude-glob .DS_Store --exclude-glob 'google*.html' --exclude-glob 'BingSiteAuth.xml' --exclude-glob '.well-known/acme-challenge/' --exclude-glob '.ovhconfig' dist/ $DOSSIER/;
   bye"
+unset LFTP_PASSWORD
 # IndexNow: tells Bing (and Yandex, Seznam, Naver) that every page of the sitemap changed, so they recrawl now
 KEY=$(grep -o "INDEXNOW_KEY = '[0-9a-f]*'" src/config.ts | grep -o "[0-9a-f]\{32\}")
 URLS=$(grep -o '<loc>[^<]*</loc>' dist/sitemap-0.xml | sed 's/<[^>]*>//g' | python3 -c "import json,sys;print(json.dumps([l.strip() for l in sys.stdin if l.strip()]))")
