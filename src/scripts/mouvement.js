@@ -1,12 +1,12 @@
-// Every block of content slides into place as it comes into view, always readable, a few at a time; leaving a page, what is on screen
+// Every block of content rises into place as it comes into view, a few at a time; leaving a page, what is on screen
 // fades out first. The background (page colour, contour lines) and the header never move: only the content does.
-// Plain script, inline at the end of <body>. Nothing is ever hidden: without it, or before it runs, the page is complete.
+// Plain script, inline at the end of <body>. Without it the page is complete: only this script makes a block wait.
 (function () {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
   var html = document.documentElement;
-  var BLOCS = 'h1,h2,h3,h4,p,ul,ol,dl,figure,picture,img,video,table,details,blockquote,form,iframe,.btn,.tuile,.lieu,.membre,.defile,.horaires,.legal-sommaire,svg:not(.topo-fond),canvas:not(.topo-fond)';
-  var PAS = 25, MAX = 4;      // stagger between blocks arriving together, ms; at most this many steps
-  var SORTIE = 200;           // fade-out before leaving, ms
+  var BLOCS = 'h1,h2,h3,h4,p,ul,ol,dl,figure,picture,img,video,table,details,blockquote,form,iframe,.btn,.boite,.fait,.sur,.evenement,.ligne-media,.tuile,.lieu,.membre,.defile,.horaires,.legal-sommaire,svg:not(.topo-fond),canvas:not(.topo-fond)';
+  var PAS = 60, MAX = 7;      // stagger between blocks arriving together, ms; at most this many steps
+  var SORTIE = 230;           // fade-out before leaving, ms
 
   var choisis = [];
   [].forEach.call(document.querySelectorAll('main, footer.pied'), function (zone) {
@@ -16,25 +16,34 @@
       choisis.push(el);
     });
   });
-  choisis.forEach(function (el) { el.classList.add('rv'); });
+  // the first screen of the home page has its own arrival (html.entree): only the rest waits here
+  var entrants = choisis.filter(function (el) { return !(html.classList.contains('entree') && el.closest('.accueil, #defile')); });
+  entrants.forEach(function (el) { el.classList.add('rv'); });
 
-  function fini(e) { if (e.target === this) { this.classList.remove('rv', 'vu'); this.style.removeProperty('--d'); this.removeEventListener('animationend', fini); } }
+  function fini(e) { if (e.target === this && e.animationName === 'monte') { this.classList.remove('rv', 'vu'); this.style.removeProperty('--d'); this.removeEventListener('animationend', fini); } }
+  var deja = false;
   var vigie = new IntersectionObserver(function (entrees) {
-    var n = 0;
+    var n = 0, premiere = !deja;
+    deja = true;
     entrees.forEach(function (e) {
       if (!e.isIntersecting) return;
       var el = e.target;
       vigie.unobserve(el);
+      // a fast scroll or a jump: what is already well up the screen shows at once, no empty area to wait for
+      if (!premiere && e.boundingClientRect.top < innerHeight * 0.4) { el.classList.remove('rv'); return; }
       el.style.setProperty('--d', Math.min(n++, MAX) * PAS + 'ms');
       el.addEventListener('animationend', fini);
       el.classList.add('vu');
     });
-  }, { rootMargin: '0px 0px -6% 0px' });
-  choisis.forEach(function (el) { vigie.observe(el); });
+  }, { rootMargin: '0px' });
+  entrants.forEach(function (el) { vigie.observe(el); });
 
-  // Leaving: what is in view fades out, the background stays, then the next page takes over
+  // Leaving: where the browser melts one page into the next by itself (view transitions, in the style sheet), it goes at once,
+  // with no empty screen in between. Elsewhere, what is in view fades out, the background stays, then the next page takes over.
+  var fond = 'onpagereveal' in window && 'CSSViewTransitionRule' in window;
   var enCours = false;
   function partir(url) {
+    if (fond) { location.href = url; return; }
     if (enCours) return; enCours = true;
     choisis.forEach(function (el) {
       var r = el.getBoundingClientRect();
@@ -51,6 +60,19 @@
     e.preventDefault();
     partir(a.href);
   });
+  // The next page is fetched as soon as the pointer or the finger is on its link: it is there when the fade ends
+  var pris = {};
+  function prend(e) {
+    var a = e.target.closest && e.target.closest('a[href]');
+    if (!a || a.target || a.origin !== location.origin || a.pathname === location.pathname || pris[a.pathname] || a.hasAttribute('download')) return;
+    if (navigator.connection && navigator.connection.saveData) return;
+    pris[a.pathname] = 1;
+    var l = document.createElement('link');
+    l.rel = 'prefetch'; l.href = a.href;
+    document.head.appendChild(l);
+  }
+  document.addEventListener('pointerover', prend, { passive: true });
+  document.addEventListener('touchstart', prend, { passive: true });
   // back to this page from the history: everything shows again at once
   addEventListener('pageshow', function (e) {
     if (!e.persisted) return;

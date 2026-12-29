@@ -5,7 +5,8 @@
 (function () {
   var W = 1200, H = 675, PENTE_X = 72, PENTE_Y = 54;
   var CASE = 10;        // marching-squares cell, CSS px
-  var IPS = 15;         // frames per second, enough for a slow motion
+  var doigt = matchMedia('(pointer: coarse)').matches;
+  var lent = doigt;     // phones: every other frame; a computer that draws too slowly comes down to that too
   var MONTEE = 0.16;    // levels per second the terrain rises
   var DERIVE = 0.22;    // how fast each wave of relief drifts, relative
   var calme = matchMedia('(prefers-reduced-motion: reduce)');
@@ -34,6 +35,14 @@
   var ondes = terrain('drpaulfournier');
   // wall-clock seconds, kept small; the rise only matters modulo one level
   function maintenant() { return (Date.now() % 864e6) / 1000; }
+
+  // Until the swell starts, the lines stay as first drawn; then they set off and gently catch up with the clock, without a jerk
+  var gel = maintenant(), depart = 0, RATTRAPE = 4;
+  function temps() {
+    if (!lance) return gel;
+    var u = Math.min(1, (maintenant() - depart) / RATTRAPE);
+    return maintenant() - (depart - gel) * (1 - u * u * (3 - 2 * u));
+  }
 
   function anime(toile, tout_de_suite) {
     var ctx = toile.getContext('2d');
@@ -85,11 +94,15 @@
       ctx.strokeStyle = encre; ctx.lineWidth = 1; ctx.stroke();
     }
 
-    var vu = false, id = 0, dernier = 0, pret = false;
+    var vu = false, id = 0, dernier = 0, pret = false, cout = 0, heure = vite ? maintenant : temps;
     function boucle(now) {
       id = requestAnimationFrame(boucle);
-      if (now - dernier < 1000 / IPS) return;
-      dernier = now; dessine(maintenant());
+      if (lent && now - dernier < 30) return;
+      dernier = now;
+      var t0 = performance.now();
+      dessine(heure());
+      cout += (performance.now() - t0 - cout) * 0.05;
+      if (cout > 5) lent = true;
     }
     function marche() {
       cancelAnimationFrame(id);
@@ -97,21 +110,21 @@
     }
     function premier() {
       if (pret) return; pret = true;
-      taille(); dessine(maintenant());
+      taille(); dessine(heure());
       toile.classList.add('vivant'); // the canvas now holds the lines: the still pattern under it goes
     }
     if (tout_de_suite) premier();
     new IntersectionObserver(function (e) { vu = e[0].isIntersecting; if (vu) premier(); marche(); }).observe(toile);
-    new ResizeObserver(function () { if (!pret) return; taille(); dessine(maintenant()); }).observe(toile);
+    new ResizeObserver(function () { if (!pret) return; taille(); dessine(heure()); }).observe(toile);
     document.addEventListener('visibilitychange', marche);
     calme.addEventListener('change', marche);
     attente.push(marche);
   }
 
-  // The swell only starts once the page has loaded and settled: the lines move so slowly that the first seconds look the same still,
-  // and the loading phone keeps its whole processor for the page itself
+  // The swell only starts once the page has loaded: at once on a computer, a little later on a phone, which keeps its whole
+  // processor for the page itself
   var lance = false, attente = [];
-  function lancer() { setTimeout(function () { lance = true; attente.forEach(function (f) { f(); }); }, 2500); }
+  function lancer() { setTimeout(function () { depart = maintenant(); lance = true; attente.forEach(function (f) { f(); }); }, doigt ? 2500 : 200); }
   if (document.readyState === 'complete') lancer(); else addEventListener('load', lancer);
 
   // The windows in view are drawn now, before the first paint; the others when they come into view

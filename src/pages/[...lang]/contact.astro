@@ -31,7 +31,7 @@ const ld = [fil(Astro.site!, lang, [{ nom: UI[lang].accueil, chemin: '' }, { nom
     <div class="large">
       <Lieux lang={lang} />
       <p style="margin-top:18px">{C.equipe} <Todo t={C.role} /></p>
-      <h2 style="margin-top:28px">{C.honoraires}</h2>
+      <h2 style="margin-top:clamp(32px,4vw,56px)">{C.honoraires}</h2>
       <p>{PRATICIEN.honoraires[lang]}</p>
       <p class="note">{C.donnees}</p>
     </div>
