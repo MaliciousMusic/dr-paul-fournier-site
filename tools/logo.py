@@ -1,10 +1,10 @@
 # Generates every image of the seal from public/logo/sceau-paul-fournier.svg: the header mask, the icons, the 1024 px versions.
 # Run from the project's folder: python3 tools/logo.py   (needs inkscape and Pillow)
-import subprocess, tempfile
+import os, subprocess, tempfile
 from PIL import Image, ImageChops, ImageDraw
 P = 'public/'
 ENCRE, PAPIER = (27, 25, 22), (247, 244, 238)
-f = tempfile.mktemp('.png')
+f = os.path.join(tempfile.mkdtemp(), 'sceau.png') # a folder only this user can open
 subprocess.run(['inkscape', P + 'logo/sceau-paul-fournier.svg', '-o', f, '-w', '4096', '-b', 'white'], check=True, capture_output=True)
 grand = Image.open(f).convert('L')
 rond = ImageChops.invert(grand).getbbox()          # the seal alone, without its margin
