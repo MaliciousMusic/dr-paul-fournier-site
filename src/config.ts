@@ -23,8 +23,11 @@ export const PRATICIEN = {
   statut: 'Entrepreneur individuel, SIREN 752 893 107',
   siret: '752 893 107 00066', // registered office, Jaude
   diplome: { fr: 'Diplôme d’État de docteur en chirurgie dentaire, Université Clermont-Ferrand 1, 2012', en: 'State doctorate in dental surgery, Université Clermont-Ferrand 1, 2012' },
-  // Fees wording: Paul's own text, e-mail of 2026-12-18 (legal notice, 'Honoraires et assurance').
-  convention: { fr: 'Le Dr Paul Fournier est chirurgien-dentiste conventionné. Les actes pris en charge par l’Assurance maladie sont facturés au tarif conventionnel. Les actes non remboursés (implants, greffes osseuses, réhabilitations complètes…) sont à honoraires libres, fixés avec tact et mesure.', en: 'Dr Paul Fournier is a dental surgeon contracted with French national health insurance. Procedures covered by national health insurance are charged at the contracted rate. Procedures that are not reimbursed (implants, bone grafts, full-arch rehabilitations…) carry fees set freely, with tact and moderation.' },
+  // Fees wording, from Paul's document of 2026-12-21: shown on the Contact page and in the legal notice.
+  honoraires: {
+    fr: 'Je suis conventionné. Les actes pris en charge par l’Assurance maladie sont facturés au tarif conventionnel. Les actes non remboursés (implants, greffes osseuses, réhabilitations complètes) sont à honoraires libres : il n’y a pas de grille unique, et chaque traitement fait l’objet d’un devis détaillé, remis avant toute décision. Les bénéficiaires de la Complémentaire santé solidaire sont les bienvenus : les soins et prothèses compris dans leur panier de soins sont pris en charge sans reste à charge. Règlement par carte bancaire ou chèque.',
+    en: 'I am contracted with the French national health insurance (conventionné). Treatments covered by the Assurance maladie are charged at the official rate. Treatments that are not reimbursed (implants, bone grafts, full-arch rehabilitation) are charged at my own fees: there is no single price list, and every treatment comes with a detailed written quote before any decision. Patients covered by the Complémentaire santé solidaire are welcome: treatments and prostheses included in their coverage are provided at no extra cost. Payment by card or cheque.',
+  },
   assurance: '', // professional liability insurer and the area it covers: to ask Paul
   // Fees of the main procedures (or ranges). REQUIRED ON THE SITE by the arrêté of 30 May 2018 (DGCCRF): to ask Paul before going live.
   // e.g. { acte: { fr: 'Pose d’un implant', en: 'Implant placement' }, prix: { fr: 'de 900 à 1 200 €', en: '€900 to €1,200' } }
@@ -51,6 +54,8 @@ export const LIEUX = [
     horaires: aDonner(),
     telephone: '04 73 75 80 58',
     usage: { fr: 'Consultations et chirurgie', en: 'Consultations and surgery' },
+    acces: { fr: 'À proximité de la place de Jaude. Tram A, arrêt Jaude. Parking souterrain Centre Jaude (rue d’Allagnat), avec places réservées aux personnes handicapées.', en: 'Near Place de Jaude. Tram A, Jaude stop. Centre Jaude underground car park (rue d’Allagnat), with disabled parking spaces.' },
+    accessibilite: { fr: 'Deuxième étage avec ascenseur, accessible en fauteuil.', en: 'Second floor with lift, wheelchair accessible.' },
   },
   {
     id: 'brioude',
@@ -62,6 +67,8 @@ export const LIEUX = [
     horaires: aDonner(),
     telephone: '04 71 50 25 20',
     usage: { fr: 'Consultations et chirurgie', en: 'Consultations and surgery' },
+    acces: { fr: 'Parking sur place, avec places adaptées et réservées.', en: 'On-site parking, including disabled spaces.' },
+    accessibilite: { fr: 'Entrée de plain-pied, accessible en fauteuil ; toilettes adaptées.', en: 'Step-free entrance, wheelchair accessible; accessible toilets.' },
   },
   {
     id: 'clinique',
@@ -73,6 +80,8 @@ export const LIEUX = [
     horaires: aDonner(),
     telephone: '04 73 75 80 58', // same line as the Jaude practice
     usage: { fr: 'Interventions sous anesthésie générale', en: 'Procedures under general anaesthesia' },
+    acces: { fr: 'Parking de l’établissement. Tram A, arrêt Stade Marcel-Michelin, en face de l’établissement.', en: 'On-site car park. Tram A, Stade Marcel-Michelin stop, opposite the building.' },
+    accessibilite: { fr: '', en: '' },
   },
 ];
 export const adresseComplete = (l: (typeof LIEUX)[number]) => (l.adresse ? `${l.adresse}, ${l.cp} ${l.ville}` : '');

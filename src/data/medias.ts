@@ -3,7 +3,7 @@
 // Until Paul's own film exists, the landing plays BROLL below: equipment only, nobody on screen.
 
 export const VIDEOS = [
-  { id: 'presentation', titre: { fr: 'Le Dr Fournier présente sa pratique', en: 'Dr Fournier introduces his practice' }, src: '', poster: '', date: '' },
+  { id: 'presentation', titre: { fr: 'Je présente ma pratique', en: 'I introduce my practice' }, src: '', poster: '', date: '' },
   { id: 'procedure', titre: { fr: 'Une procédure, étape par étape', en: 'A procedure, step by step' }, src: '', poster: '', date: '' },
   { id: 'impression-3d', titre: { fr: 'L’impression 3D au service de la préparation', en: '3D printing in preparation' }, src: '', poster: '', date: '' },
   { id: 'evenement', titre: { fr: 'En images : formations et événements', en: 'In pictures: courses and events' }, src: '', poster: '', date: '' },
@@ -19,4 +19,5 @@ export const BROLL = { titre: { fr: 'Matériel de chirurgie dentaire', en: 'Dent
 
 // Landing still while Paul's film is being made (replaces the b-roll above, which stays on disk unused): Paul's own photo of
 // the operating room, sent 2026-12-19, in grey. Faces under masks; the second person must agree before launch.
-export const PHOTO_ACCUEIL = { src: 'photos/bloc-operatoire.webp', petit: 'photos/bloc-operatoire-800.webp', largeur: 1600, hauteur: 1066 };
+// Cropped on Paul and the assistant, most of the instrument tray cut off (box 130,50 to 1330,850 of bloc-operatoire.webp, kept as the source).
+export const PHOTO_ACCUEIL = { src: 'photos/bloc-operatoire-cadre.webp', petit: 'photos/bloc-operatoire-cadre-800.webp', largeur: 1200, hauteur: 800 };

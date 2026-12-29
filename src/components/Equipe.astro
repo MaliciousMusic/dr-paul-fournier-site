@@ -4,8 +4,8 @@ import { EQUIPE } from '../config';
 import { asset, type Lang } from '../i18n';
 const { lang } = Astro.props as { lang: Lang };
 const C = {
-  fr: { titre: 'L’équipe', texte: 'Autour du Dr Paul Fournier, elles vous accueillent et vous accompagnent, au téléphone comme au cabinet.' },
-  en: { titre: 'The team', texte: 'Alongside Dr Paul Fournier, they welcome you and look after you, on the phone and at the practice.' },
+  fr: { titre: 'L’équipe', texte: 'Autour de moi, elles vous accueillent et vous accompagnent, au téléphone comme au cabinet.' },
+  en: { titre: 'The team', texte: 'Alongside me, they welcome you and look after you, on the phone and at the practice.' },
 }[lang];
 const initiales = (p: (typeof EQUIPE)[number]) => `${p.prenom[0]}${p.nom ? p.nom[0] : ''}`;
 ---

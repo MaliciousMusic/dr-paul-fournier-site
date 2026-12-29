@@ -4,12 +4,14 @@ import { JOURS, LIEUX, PRATICIEN, adresseComplete, telIntl } from '../config';
 import { UI, type Lang } from '../i18n';
 const { lang } = Astro.props as { lang: Lang };
 const L = {
-  fr: { adresse: 'Adresse', horaires: 'Horaires', tel: 'Téléphone', ferme: 'Fermé', jours: ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'] },
-  en: { adresse: 'Address', horaires: 'Opening hours', tel: 'Phone', ferme: 'Closed', jours: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] },
+  fr: { adresse: 'Adresse', itineraire: 'Itinéraire', acces: 'Accès', accessibilite: 'Accessibilité', horaires: 'Horaires du secrétariat', tel: 'Téléphone', ferme: 'Fermé', jours: ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'] },
+  en: { adresse: 'Address', itineraire: 'Directions', acces: 'Getting there', accessibilite: 'Accessibility', horaires: 'Reception hours', tel: 'Phone', ferme: 'Closed', jours: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] },
 }[lang];
 // 09:00 → 9h in French, 9:00 in English
 const heure = (h: string) => (lang === 'fr' ? h.replace(/^0/, '').replace(':00', 'h').replace(':', 'h') : h.replace(/^0/, ''));
 const plages = (p: [string, string][] | null) => (p === null ? '—' : p.length ? p.map(([a, b]) => `${heure(a)} – ${heure(b)}`).join(', ') : L.ferme);
+// Google Maps, opened on the way to this address: a plain link, nothing loaded from Google on the page
+const plan = (l: (typeof LIEUX)[number]) => `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(adresseComplete(l))}`;
 ---
 <div class="lieux">
   {LIEUX.map((l) => {
@@ -19,8 +21,10 @@ const plages = (p: [string, string][] | null) => (p === null ? '—' : p.length 
         <h2>{l.nom[lang]}</h2>
         <p class="note">{l.usage[lang]}</p>
         <dl>
-          <div><dt>{L.adresse}</dt><dd>{adresseComplete(l)}</dd></div>
+          <div><dt>{L.adresse}</dt><dd>{adresseComplete(l)}<br /><a class="itineraire" href={plan(l)} target="_blank" rel="noopener" aria-label={`${L.itineraire}, ${l.nom[lang]} (Google Maps)`}>{L.itineraire}</a></dd></div>
           <div><dt>{L.tel}</dt><dd>{tel && <a href={`tel:${telIntl(tel)}`}>{tel}</a>}</dd></div>
+          {l.acces[lang] && <div><dt>{L.acces}</dt><dd>{l.acces[lang]}</dd></div>}
+          {l.accessibilite[lang] && <div><dt>{L.accessibilite}</dt><dd>{l.accessibilite[lang]}</dd></div>}
         </dl>
         {tel && <div class="actions"><a class="btn btn-plein" href={`tel:${telIntl(tel)}`}>{UI[lang].appeler}</a></div>}
         {JOURS.some((j) => l.horaires[j] !== null) && <details class="horaires">

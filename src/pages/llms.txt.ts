@@ -27,7 +27,7 @@ export const GET: APIRoute = ({ site }) => {
     `- ${PRATICIEN.nom}, ${PRATICIEN.titre.fr.toLowerCase()}`,
     ...equipe,
     '',
-    '## Nos actes',
+    '## Les actes',
     ...PRATIQUES.map((p) => `- [${p.seo.fr}](${url(`pratiques/${p.slug}`)}) : ${p.court.fr}`),
     '',
     '## Pages',
@@ -38,7 +38,7 @@ export const GET: APIRoute = ({ site }) => {
     ...PRATIQUES.flatMap((p) => (CONTENU[p.slug]?.faq ?? []).map((f) => `- ${f.q.fr} ${f.r.fr} (${url(`pratiques/${p.slug}`)})`)),
     '',
     '## Pour les confrères',
-    `- [Adresser un patient](${url('confreres')}) : par téléphone au cabinet de Jaude, le Dr Fournier rappelle.`,
+    `- [Adresser un patient](${url('confreres')}) : par e-mail à ${PRATICIEN.email}, le Dr Fournier répond personnellement.`,
     '',
   ].join('\n');
   return new Response(texte, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });

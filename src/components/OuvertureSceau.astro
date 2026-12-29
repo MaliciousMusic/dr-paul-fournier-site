@@ -1,5 +1,5 @@
 ---
-// Opening, first visit only: Paul's seal assembles itself, calmly, in three movements.
+// Opening, once per browser (localStorage, see Base.astro): Paul's seal assembles itself, calmly, in three movements.
 // 1. The outer rings are drawn round from the top, both ways at once.
 // 2. The name is set letter by letter, slowly enough to be read, then the title below.
 // 3. The black field opens, the rope border runs round it, and the engraving rises into place piece by piece:
@@ -17,7 +17,7 @@ const src = asset('logo/sceau-paul-fournier.svg');
 <div id="ouverture" class="sc" aria-hidden="true" data-src={src}>
   <canvas class="topo-anim sc-topo" data-vite></canvas> {/* the moving contour lines already behind the seal: drawn by src/scripts/topo.js, which starts this one at once */}
   <div class="sc-sceau"></div>
-  <span class="sc-passer">{passer}</span>
+  <button type="button" class="btn btn-plein sc-passer" tabindex="-1">{passer}</button> {/* a click anywhere, or any key, skips too */}
 </div>
 
 <script is:inline>
@@ -193,6 +193,6 @@ const src = asset('logo/sceau-paul-fournier.svg');
   .sc-topo { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
   .sc-toile { position: absolute; inset: 0; width: 100%; height: 100%; }
   .sc-champ { position: absolute; left: 15.33%; top: 15.43%; width: 69.24%; height: 69.24%; border-radius: 50%; background: var(--encre); will-change: transform; }
-  .sc-passer { position: absolute; right: 16px; bottom: 12px; color: color-mix(in srgb, var(--encre) 80%, transparent); font-size: 0.82rem; transition: opacity 0.2s; }
+  .sc-passer { position: absolute; right: var(--bord); bottom: calc(var(--bord) + env(safe-area-inset-bottom, 0px)); }
   .sc.sort .sc-passer { opacity: 0; }
 </style>

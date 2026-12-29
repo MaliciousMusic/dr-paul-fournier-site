@@ -3,6 +3,7 @@ import Base from '../../layouts/Base.astro';
 import TetePage from '../../components/TetePage.astro';
 import Annexes from '../../components/Annexes.astro';
 import { PRATICIEN, SHOW_PEER_WORDS } from '../../config';
+import { nomCat } from '../../data/categories';
 import { fil } from '../../seo';
 import { UI, localePaths, type Lang } from '../../i18n';
 export function getStaticPaths() { return localePaths(); }
@@ -11,14 +12,16 @@ const t = UI[lang];
 const C = {
   fr: {
     seo: `Adresser un patient au Dr Paul Fournier, ${PRATICIEN.ville}`, desc: `Chirurgiens-dentistes et médecins : adressez un patient au Dr Paul Fournier à ${PRATICIEN.ville} (implants, greffes, dents de sagesse, anesthésie générale).`,
-    chapo: 'Un cas précis à nous confier ? Envoyez-nous un e-mail : le Dr Fournier vous répond.', sur: 'Pour les praticiens',
-    casT: 'Les situations où nous pouvons vous aider',
+    chapo: 'Un cas à me confier ? Écrivez-moi : je vous réponds personnellement.', sur: 'Pour les praticiens',
+    casT: 'Les situations où je peux vous aider',
     cas: ['Manque d’os avant la pose d’un implant', 'Reconstruction complète d’une ou deux arcades', 'Dents de sagesse difficiles', 'Chirurgie plastique parodontale', 'Patients très anxieux, chirurgie sous anesthésie générale à la clinique'],
-    casNote: 'Liste non limitative : en cas de doute sur une indication, envoyez-nous un e-mail.',
+    casNote: 'Liste non limitative : en cas de doute sur une indication, écrivez-moi.',
     commentT: 'Comment ça se passe',
-    comment: ['Vous contactez le Dr Fournier en décrivant le cas', 'Il vous répond et organise la prise en charge', 'Votre patient vous revient, avec un compte rendu'],
-    secret: 'Pas de nom ni de document identifiant le patient dans un e-mail classique. Pour transmettre un dossier, passez par une messagerie sécurisée de santé.',
-    ecrire: 'Envoyez-nous un e-mail', deux: '\u00a0: ', sujet: 'Adressage d’un patient',
+    comment: ['Vous me décrivez le cas par e-mail.', 'Je vous réponds et j’organise la prise en charge.', 'Votre patient vous revient, avec un compte rendu.'],
+    prepT: 'Pour préparer la prise en charge',
+    prep: ['Le motif de l’adressage', 'Une radiographie panoramique ou un cone beam récents, si vous en avez', 'Les antécédents médicaux et les traitements en cours'],
+    secret: 'Pas de nom ni de document identifiant le patient dans un e-mail classique. Pour transmettre un dossier, écrivez-moi d’abord : je vous indique mon adresse de messagerie sécurisée de santé.',
+    ecrire: 'Écrivez-moi', deux: '\u00a0: ', sujet: 'Adressage d’un patient',
     corps: [
       'Bonjour Docteur Fournier,', '',
       'Je souhaite vous adresser un patient.', '',
@@ -32,14 +35,16 @@ const C = {
   },
   en: {
     seo: `Refer a patient to Dr Paul Fournier, ${PRATICIEN.ville}`, desc: `Dentists and physicians: refer a patient to Dr Paul Fournier in ${PRATICIEN.ville}, France (implants, grafts, wisdom teeth, general anaesthesia).`,
-    chapo: 'Have a specific case to refer? Send us an e-mail: Dr Fournier will reply.', sur: 'For practitioners',
-    casT: 'Where we can help',
+    chapo: 'Have a case you would like to refer? Write to me and I will reply personally.', sur: 'For practitioners',
+    casT: 'Where I can help',
     cas: ['Insufficient bone before implant placement', 'Full reconstruction of one or both arches', 'Difficult wisdom teeth', 'Periodontal plastic surgery', 'Very anxious patients, surgery under general anaesthesia at the clinic'],
-    casNote: 'Not an exhaustive list: if unsure about an indication, send us an e-mail.',
+    casNote: 'Not an exhaustive list: if unsure about an indication, write to me.',
     commentT: 'How it works',
-    comment: ['You contact Dr Fournier describing the case', 'He answers and arranges the treatment', 'Your patient returns to you, with a report'],
-    secret: 'No patient name or identifying document in a regular e-mail. To send a file, use a secure health messaging service.',
-    ecrire: 'Send us an e-mail', deux: ': ', sujet: 'Patient referral',
+    comment: ['You describe the case by email.', 'I reply and organise the treatment.', 'Your patient returns to you with a full report.'],
+    prepT: 'Before referring',
+    prep: ['The reason for referral', 'A recent panoramic X-ray or CBCT, if available', 'Medical history and current medication'],
+    secret: 'Please do not include the patient’s name or identifying documents in a regular email. To send a file, write to me first and I will give you my secure health messaging address.',
+    ecrire: 'Write to me', deux: ': ', sujet: 'Patient referral',
     corps: [
       'Dear Dr Fournier,', '',
       'I would like to refer a patient to you.', '',
@@ -56,10 +61,10 @@ const C = {
 // subject and a referral form already in the body; line breaks as CRLF, as mailto asks
 const mail = `mailto:${PRATICIEN.email}?subject=${encodeURIComponent(C.sujet)}&body=${encodeURIComponent(C.corps.join('\r\n'))}`;
 const libelle = C.ecrire;
-const ld = [fil(Astro.site!, lang, [{ nom: t.accueil, chemin: '' }, { nom: t.adresser, chemin: 'confreres' }])];
+const ld = [fil(Astro.site!, lang, [{ nom: t.accueil, chemin: '' }, { nom: nomCat('confreres', lang), chemin: 'confreres' }])];
 ---
 <Base lang={lang} titre={C.seo} description={C.desc} chemin="confreres" ld={ld}>
-  <TetePage lang={lang} titre={t.adresser} chapo={C.chapo} sur={C.sur}>
+  <TetePage lang={lang} titre={nomCat('confreres', lang)} chapo={C.chapo} sur={C.sur}>
     <div class="actions"><a class="btn btn-plein btn-mail" href={mail}><span>{libelle}<span class="mail-plus" aria-hidden="true"><span>{C.deux}<span class="mail-adr">{PRATICIEN.email}</span></span></span></span></a></div>
   </TetePage>
   <section class="section">
@@ -72,6 +77,8 @@ const ld = [fil(Astro.site!, lang, [{ nom: t.accueil, chemin: '' }, { nom: t.adr
       <div>
         <h2>{C.commentT}</h2>
         <ol class="etapes">{C.comment.map((c) => <li>{c}</li>)}</ol>
+        <h2>{C.prepT}</h2>
+        <ul class="etapes">{C.prep.map((c) => <li>{c}</li>)}</ul>
         <p class="note" style="margin-top:12px">{C.secret}</p>
       </div>
     </div>

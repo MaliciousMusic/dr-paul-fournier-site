@@ -13,6 +13,11 @@ DOSSIER="${OVH_DOSSIER:-www}"
 # the server's key must already be known: a first connection is checked by hand, never accepted blindly
 ssh-keygen -F "$OVH_SFTP_HOST" >/dev/null || { echo "Unknown host key. Check its fingerprint in the OVH manager, then run once: ssh $OVH_SFTP_USER@$OVH_SFTP_HOST"; exit 1; }
 
+# exactly the locked packages, signed by their registry and without a known serious flaw: otherwise nothing is sent
+npm ci --ignore-scripts --no-fund
+npm audit signatures
+npm audit --omit=dev --audit-level=high
+
 PUBLIC_LIVE=1 PUBLIC_HOST=ovh PUBLIC_DEMO= SITE_URL=https://drpaulfournier.fr BASE_PATH=/ npm run build
 test -f dist/.htaccess && test -f dist/index.html && test -f dist/404.html
 grep -q 'noindex' dist/index.html && { echo "dist is still a draft (noindex): stop"; exit 1; }

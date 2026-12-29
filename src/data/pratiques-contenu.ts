@@ -19,7 +19,7 @@ export const CONTENU: Record<string, Contenu> = {
     ],
     faq: [
       { q: { fr: 'La pose d’un implant fait-elle mal ?', en: 'Does placing an implant hurt?' }, r: { fr: 'L’intervention se fait sous anesthésie locale ou générale. Les jours suivants, une gêne et un gonflement sont possibles ; ils se traitent avec les antalgiques prescrits.', en: 'The procedure is done under local or general anaesthesia. In the following days, some discomfort and swelling are possible; they are treated with the prescribed painkillers.' } },
-      { q: { fr: 'Combien de temps dure un traitement complet ?', en: 'How long does the whole treatment take?' }, r: { fr: 'Le plus souvent trois à six mois entre la pose et la dent définitive, davantage si l’os doit d’abord être reconstruit.', en: 'Most often three to six months between placement and the final tooth, longer if the bone must first be rebuilt.' } },
+      { q: { fr: 'Combien de temps dure un traitement complet ?', en: 'How long does the whole treatment take?' }, r: { fr: 'Le plus souvent trois à huit mois, du bilan à la dent définitive, davantage si l’os doit d’abord être reconstruit.', en: 'Most often three to eight months, from the assessment to the final tooth, longer if the bone must first be rebuilt.' } },
       { q: { fr: 'Peut-on faire un implant sous anesthésie générale ?', en: 'Can an implant be placed under general anaesthesia?' }, r: { fr: 'Oui, en fonction de votre situation clinique et de votre état de santé général.', en: 'Yes, depending on your clinical situation and your general health.' } },
       { q: { fr: 'Tout le monde peut-il recevoir un implant ?', en: 'Can anyone have an implant?' }, r: { fr: 'Non. Certaines maladies, certains traitements et le tabac augmentent les risques. La consultation sert à le vérifier.', en: 'No. Some illnesses, some treatments and smoking increase the risks. The consultation is there to check this.' } },
       { q: { fr: 'Un implant est-il remboursé ?', en: 'Is an implant reimbursed?' }, r: { fr: 'L’Assurance maladie ne rembourse pas l’implant lui-même, mais une partie de la couronne. Certaines mutuelles participent. Un devis détaillé vous est remis.', en: 'French national health insurance does not cover the implant itself, only part of the crown. Some top-up insurers contribute. You receive a detailed quote.' } },
@@ -171,17 +171,18 @@ export const CONTENU: Record<string, Contenu> = {
 };
 
 // At a glance: four facts in boxes at the top of the page, and the length of the whole treatment as a bar chart.
+// The top of the total is never below the sum of the longest phases, and the FAQ gives the same range (Paul, 2026-12-21).
 // Typical values from current practice, ranges on purpose: each case is different (the page says so).
 type Fait = { l: T; v: T };
 type Phase = { n: T; d?: number }; // d: length in the unit of the chart; none for an assessment (too variable to state)
-export const APERCU: Record<string, { faits: Fait[]; duree?: { unite: T; total: T; phases: Phase[] } }> = {
+export const APERCU: Record<string, { faits: Fait[]; duree?: { unite: T; total: T; exemple?: T; phases: Phase[] } }> = {
   implants: {
     faits: [
       { l: { fr: 'Anesthésie', en: 'Anaesthesia' }, v: { fr: 'Locale ou générale', en: 'Local or general' } },
       { l: { fr: 'Intervention', en: 'Procedure' }, v: { fr: '1 à 2 h selon le nombre d’implants', en: '1 to 2 h depending on the number of implants' } },
       { l: { fr: 'Cicatrisation', en: 'Healing' }, v: { fr: '2 à 6 mois', en: '2 to 6 months' } },
     ],
-    duree: { unite: { fr: 'semaines', en: 'weeks' }, total: { fr: '3 à 6 mois', en: '3 to 6 months' }, phases: [
+    duree: { unite: { fr: 'semaines', en: 'weeks' }, total: { fr: '3 à 8 mois', en: '3 to 8 months' }, exemple: { fr: 'Exemple d’un cas courant.', en: 'Example of a typical case.' }, phases: [
       { n: { fr: 'Bilan', en: 'Assessment' } }, { n: { fr: 'Pose et contrôle', en: 'Placement and check' }, d: 2 },
       { n: { fr: 'Cicatrisation', en: 'Healing' }, d: 12 }, { n: { fr: 'Dent définitive', en: 'Final tooth' }, d: 3 },
     ] },
@@ -192,7 +193,7 @@ export const APERCU: Record<string, { faits: Fait[]; duree?: { unite: T; total: 
       { l: { fr: 'Intervention', en: 'Procedure' }, v: { fr: '1 à 2 h', en: '1 to 2 h' } },
       { l: { fr: 'Cicatrisation', en: 'Healing' }, v: { fr: '4 à 9 mois', en: '4 to 9 months' } },
     ],
-    duree: { unite: { fr: 'semaines', en: 'weeks' }, total: { fr: '6 à 12 mois avec les implants', en: '6 to 12 months with the implants' }, phases: [
+    duree: { unite: { fr: 'semaines', en: 'weeks' }, total: { fr: '6 à 13 mois avec les implants', en: '6 to 13 months with the implants' }, phases: [
       { n: { fr: 'Bilan 3D', en: '3D assessment' } }, { n: { fr: 'Greffe et contrôle', en: 'Graft and check' }, d: 2 },
       { n: { fr: 'L’os se reconstruit', en: 'Bone rebuilds' }, d: 24 }, { n: { fr: 'Implants', en: 'Implants' }, d: 12 },
     ] },

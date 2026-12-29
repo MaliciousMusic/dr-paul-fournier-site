@@ -13,13 +13,13 @@ const C = {
   fr: {
     titre: 'Contact', seo: `Rendez-vous, Dr Paul Fournier, ${PRATICIEN.ville} et Brioude`, desc: `Prendre rendez-vous avec le Dr Paul Fournier, chirurgien-dentiste à ${PRATICIEN.ville} et Brioude : téléphones et adresses des cabinets et de la clinique.`,
     chapo: 'Le rendez-vous se prend par téléphone. Vous aurez quelqu’un au bout du fil.',
-    equipe: 'Le secrétariat vous répond et organise votre venue.', role: 'rôles et accord pour les nommer',
+    equipe: 'Le secrétariat vous répond et organise votre venue.', role: 'rôles et accord pour les nommer', honoraires: 'Honoraires',
     donnees: 'Merci de ne pas envoyer d’informations médicales par e-mail. En cas d’urgence, composez le 15.',
   },
   en: {
     titre: 'Contact', seo: `Appointments, Dr Paul Fournier, ${PRATICIEN.ville}, Brioude`, desc: `Book an appointment with Dr Paul Fournier, dental surgeon in ${PRATICIEN.ville} and Brioude, France: phone numbers and addresses of the practices and the clinic.`,
     chapo: 'Appointments are made by phone. You will speak to a real person.',
-    equipe: 'The practice staff will answer and organise your visit.', role: 'roles and consent to be named',
+    equipe: 'The practice staff will answer and organise your visit.', role: 'roles and consent to be named', honoraires: 'Fees',
     donnees: 'Please do not send medical information by e-mail. In an emergency in France, call 15.',
   },
 }[lang];
@@ -31,6 +31,8 @@ const ld = [fil(Astro.site!, lang, [{ nom: UI[lang].accueil, chemin: '' }, { nom
     <div class="large">
       <Lieux lang={lang} />
       <p style="margin-top:18px">{C.equipe} <Todo t={C.role} /></p>
+      <h2 style="margin-top:28px">{C.honoraires}</h2>
+      <p>{PRATICIEN.honoraires[lang]}</p>
       <p class="note">{C.donnees}</p>
     </div>
   </section>

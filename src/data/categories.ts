@@ -5,7 +5,7 @@ import { VIDEOS_EN_LIGNE } from './medias';
 export const CATEGORIES = {
   equipe: {
     nom: { fr: 'L’équipe', en: 'The team' },
-    phrase: { fr: 'Celles qui vous accueillent et vous accompagnent autour du Dr Fournier.', en: 'The people who welcome you and look after you alongside Dr Fournier.' },
+    phrase: { fr: 'Celles qui vous accueillent et vous accompagnent autour de moi.', en: 'The people who welcome you and look after you alongside me.' },
     liees: ['parcours', 'pratiques', 'contact'],
   },
   parcours: {
@@ -14,7 +14,7 @@ export const CATEGORIES = {
     liees: ['articles', 'medias', 'confreres'],
   },
   pratiques: {
-    nom: { fr: 'Nos actes', en: 'Our treatments' },
+    nom: { fr: 'Les actes', en: 'Treatments' },
     phrase: { fr: 'Implants, os, gencive, dents de sagesse, anesthésie générale.', en: 'Implants, bone, gums, wisdom teeth, general anaesthesia.' },
     liees: ['parcours', 'medias', 'articles'],
   },
@@ -34,8 +34,8 @@ export const CATEGORIES = {
     liees: ['confreres', 'medias', 'parcours'],
   },
   confreres: {
-    nom: { fr: 'Praticiens', en: 'Colleagues' },
-    phrase: { fr: 'Adresser un patient : les situations, comment nous joindre.', en: 'Refer a patient: the cases we take, how to reach us.' },
+    nom: { fr: 'Confrères', en: 'Colleagues' },
+    phrase: { fr: 'Adresser un patient : les situations, comment me joindre.', en: 'Refer a patient: the cases I take, how to reach me.' },
     liees: ['pratiques', 'evenements', 'parcours'],
   },
   contact: {

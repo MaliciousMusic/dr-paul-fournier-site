@@ -69,8 +69,12 @@ Ne pas modifier les A/AAAA, MX, SPF, DKIM ni autodiscover. Supprimer le TXT `1|w
 
 ## 4. Sécurité du compte et du domaine
 
-- Espace client OVH : **double authentification** (application TOTP) et e-mail de récupération à jour.
-- Domaine : **verrouillage contre le transfert** (activé par défaut, à vérifier), renouvellement automatique (déjà activé jusqu'en 2029).
+- Espace client OVH : **double authentification** (clé de sécurité ou application), une seconde méthode, et les **10 codes de secours** rangés hors du PC. Sans rien de tout cela, OVH demande une pièce d'identité (réponse sous 72 h). E-mail de récupération **hors du domaine du site**.
+- Facturation OVH : aucun projet Public Cloud (facturé à la consommation), aucune clé API inutile.
+- Hébergement > FTP-SSH : pas d'accès SSH sur cette offre, rien à couper ; SFTP activé, à garder pour l'envoi (vu le 29/12/2026).
+- **Clé du serveur** : OVH a renouvelé toutes les clés SSH/SFTP le 28/12/2026. Nouvelle clé vérifiée et enregistrée sur ce PC le 29/12/2026. Sur un autre PC : `ssh-keygen -R <serveur>`, se reconnecter, comparer l'empreinte au tableau de https://docs.ovhcloud.com/fr/guides/web-cloud/web-hosting/ssh-on-webhosting, puis accepter. Si elle diffère, ne pas taper le mot de passe.
+- Sauvegardes OVH : aujourd'hui, hier, avant-hier, dimanche dernier et dimanche d'il y a 2 semaines, sans garantie. La vraie sauvegarde est le dépôt Git.
+- Domaine : **verrouillé contre le transfert et la suppression** (vérifié au registre AFNIC le 29/12/2026), expire le 07/12/2029.
 - Zimbra : mot de passe long et unique pour chaque boîte.
 - Après la mise en ligne, vérifier la note des en-têtes : `https://securityheaders.com/?q=drpaulfournier.fr` (objectif A+) et `https://www.ssllabs.com/ssltest/analyze.html?d=drpaulfournier.fr` (objectif A).
 - `/.well-known/security.txt` indique où signaler une faille (expire le 17/12/2027 : à renouveler).

@@ -240,7 +240,7 @@ a.tuile:hover { background: var(--encre); color: var(--fond); }
 @keyframes horaires-deplie { from { opacity: 0; transform: translateY(-6px); } }
 @media (prefers-reduced-motion: reduce) { .horaires[open] table { animation: none; } }
 .visuellement-cache { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.lieu dl { display: grid; gap: 8px; margin: 10px 0 0; }
+.lieu dl { display: grid; gap: 8px; margin: 10px 0 0; align-content: start; }
 .lieu dt { font-size: 0.76rem; font-weight: 600; }
 .lieu dd { margin: 0; }
 @media (max-width: 680px) { .lieux { grid-template-columns: minmax(0, 1fr); } }
@@ -512,7 +512,7 @@ body { text-transform: none; letter-spacing: 0.012em; }
 /* tap targets: every link that stands alone is at least 44 px high, inline links at least 24 px */
 .fil a, .legal-autres a { display: inline-flex; align-items: center; min-height: 32px; }
 .legal-sommaire a { min-height: 40px; align-items: center; }
-.lieu dd a[href^='tel:'], .pied-liens a, .pied-tel, .mobile-in a { min-height: 44px; display: inline-flex; align-items: center; }
+.lieu dd a[href^='tel:'], .itineraire, .pied-liens a, .pied-tel, .mobile-in a { min-height: 44px; display: inline-flex; align-items: center; }
 .contenu a, .boite a, .legal-texte a { padding-block: 3px; }
 
 /* Practice pages: "pour qui" and the key facts share the left column, as tall as the duration chart beside them */
@@ -571,12 +571,11 @@ html::-webkit-scrollbar, body::-webkit-scrollbar, *::-webkit-scrollbar { display
 /* Content in motion (src/scripts/mouvement.js): blocks rise into place as they come into view, and fade out before
    the next page. Only the content moves: the page colour, the contour lines and the header stay still.
    `translate` rather than `transform`, so hover effects keep working. */
-@keyframes monte { from { opacity: 0; translate: 0 18px; } to { opacity: 1; translate: 0 0; } }
+@keyframes monte { from { translate: 0 12px; } to { translate: 0 0; } } /* movement only: a block is never see-through, so a fast scroll shows no empty area and no grey text */
 @keyframes part { from { opacity: 1; translate: 0 0; } to { opacity: 0; translate: 0 -8px; } }
-.rv { opacity: 0; }
-.rv.vu { animation: monte 680ms cubic-bezier(0.16, 1, 0.3, 1) var(--d, 0ms) both; }
+.rv.vu { animation: monte 320ms cubic-bezier(0.16, 1, 0.3, 1) var(--d, 0ms) both; }
 .sort { animation: part 200ms cubic-bezier(0.4, 0, 1, 1) both; }
-@media (prefers-reduced-motion: reduce) { .rv { opacity: 1; } .rv.vu, .sort { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .rv.vu, .sort { animation: none; } }
 
 /* Small phones (Galaxy S/A at 360, iPhone SE 1st gen, Fold cover): the two calls wrap onto two lines at a readable size
    instead of shrinking under 12 px; the legal section numbers stay at least 12 px */
@@ -631,9 +630,9 @@ html::-webkit-scrollbar, body::-webkit-scrollbar, *::-webkit-scrollbar { display
 .tete-claire:not(.hors-photo):not(:has(details[open])) .logo-encre { background: var(--os); }
 .tete-claire:not(.hors-photo):not(:has(details[open])) .burger { background: transparent; border-color: var(--os); }
 .tete-claire:not(.hors-photo):not(:has(details[open])) .sous-tete .btn,
-.tete-claire:not(.hors-photo):not(:has(details[open])) .sous-tete .btn + .btn { background: var(--os); color: var(--encre); border-color: var(--os); } /* the two calls: filled bone, dark text */
+.tete-claire:not(.hors-photo):not(:has(details[open])) .sous-tete .btn + .btn { background: var(--os); color: var(--encre); } /* the two calls: filled bone, dark text */
 .tete-claire:not(.hors-photo):not(:has(details[open])) .sous-tete .btn:hover,
-.tete-claire:not(.hors-photo):not(:has(details[open])) .sous-tete .btn:focus-visible { background: var(--encre); color: var(--os); border-color: var(--encre); } /* hover: inverted, dark anthracite */
+.tete-claire:not(.hors-photo):not(:has(details[open])) .sous-tete .btn:focus-visible { background: var(--encre); color: var(--os); } /* hover: inverted, dark anthracite */
 .tete-claire.hors-photo { background: var(--fond); }
 /* portrait screens: frame on the left surgeon and the window, so the bright lamp is not behind the header */
 @media (max-aspect-ratio: 1/1) { .fond-photo img { object-position: 22% 50%; } }
@@ -690,8 +689,16 @@ html.entree .accueil:has(.fond-photo) { background: var(--encre); } /* the photo
 .tampon { transition: opacity 0.3s ease; }
 .tete-claire:not(.hors-photo):has(details[open]) .tampon { opacity: 0; }
 .accueil-cta { position: absolute; z-index: 3; left: 0; right: 0; top: calc(100svh - var(--defile-h)); translate: 0 -100%; padding: 0 var(--bord) 12px; }
-.accueil-cta .btn, .accueil-cta .btn + .btn { background: var(--fond); color: var(--encre); border: var(--trait) solid var(--fond); }
-.accueil-cta .btn:hover, .accueil-cta .btn:focus-visible { background: var(--encre); color: var(--fond); border-color: var(--encre); }
+.accueil-cta .btn, .accueil-cta .btn + .btn { background: var(--fond); color: var(--encre); }
+.accueil-cta .btn:hover, .accueil-cta .btn:focus-visible { background: var(--encre); color: var(--fond); }
+/* The two calls, everywhere: filled boxes, the fill runs under a transparent border, so no frame ever shows, hover included */
+.sous-tete .btn, .sous-tete .btn + .btn { border-color: transparent; }
+/* Their width follows the screen: half each on a phone, then two compact boxes, centred on the home photo, under the logo elsewhere */
+@media (min-width: 520px) {
+  .sous-tete { grid-template-columns: repeat(2, clamp(230px, 22vw, 320px)); }
+  .accueil-cta { justify-content: center; gap: 12px; padding-bottom: clamp(16px, 3svh, 32px); }
+  .accueil-cta .btn, .accueil-cta .btn + .btn { min-height: 52px; }
+}
 html.entree:not(.splash) .tampon { animation: entre-tampon 1.1s cubic-bezier(0.16, 1, 0.3, 1) 0.15s backwards; }
 @keyframes entre-tampon { from { opacity: 0; transform: scale(1.2); } }
 html.entree:not(.splash) .accueil-cta .btn { animation: entre-monte 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.4s backwards; }
