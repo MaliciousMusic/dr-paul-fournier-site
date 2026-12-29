@@ -120,7 +120,7 @@ const ld = [
     <div class="large">
       <p class="bref">{C.bref}</p>
     </div>
-    <div class="large split">
+    <div class="large split split-boites">
       <div>
         <div class="bloc">
           <h2>{C.hopitalT}</h2>
@@ -132,7 +132,7 @@ const ld = [
         <div class="bloc">
           <h2>{C.friseT}</h2>
           <ol class="frise">{C.etapes.map(([a, b]) => <li><span class="frise-date">{a}</span><p class="boite">{b}</p></li>)}</ol>
-          <p class="note" style="margin-top:12px">{C.regle}</p>
+          <p class="note" style="margin:16px 0 0">{C.regle}</p>
         </div>
       </div>
       <div>
