@@ -27,9 +27,14 @@ command -v lftp >/dev/null || { echo "lftp is needed: sudo apt install lftp"; ex
 # it only lives in lftp's own environment: never written, never shown
 ACCES=()
 if [ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ] && command -v zenity >/dev/null; then
-  LFTP_PASSWORD=$(zenity --password --title="Mot de passe SFTP OVH ($OVH_SFTP_USER)") || { echo "Cancelled: nothing sent"; exit 1; }
-  [ -n "$LFTP_PASSWORD" ] || { echo "Empty password: nothing sent"; exit 1; }
-  export LFTP_PASSWORD; ACCES=(--env-password)
+  TITRE="Mot de passe SFTP OVH ($OVH_SFTP_USER)"
+  for essai in 1 2 3; do # checked by a simple listing before anything is sent
+    LFTP_PASSWORD=$(zenity --password --title="$TITRE") || { echo "Cancelled: nothing sent"; exit 1; }
+    export LFTP_PASSWORD
+    if [ -n "$LFTP_PASSWORD" ] && lftp --env-password -u "$OVH_SFTP_USER" "sftp://$OVH_SFTP_HOST" -e "set cmd:fail-exit yes; set sftp:auto-confirm no; set net:max-retries 1; cls -d $DOSSIER; bye" >/dev/null; then ACCES=(--env-password); break; fi
+    TITRE="Refusé par OVH : essai $((essai + 1)) sur 3"
+  done
+  [ ${#ACCES[@]} -gt 0 ] || { echo "Password refused 3 times: nothing sent"; exit 1; }
 fi
 lftp "${ACCES[@]}" -u "$OVH_SFTP_USER" "sftp://$OVH_SFTP_HOST" -e "
   set sftp:auto-confirm no; set net:max-retries 2;
